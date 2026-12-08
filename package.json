@@ -8,8 +8,9 @@
     "mcptoolshop-launch": "bin/mcptoolshop-launch.js"
   },
   "scripts": {
-    "test": "node --test test/*.test.js",
-    "verify": "node --test test/*.test.js"
+    "lint": "eslint . --max-warnings 0",
+    "test": "node --test test/*.test.js test/fuzz/*.test.js",
+    "verify": "npm run lint && npm test"
   },
   "engines": {
     "node": ">=18"
@@ -34,5 +35,11 @@
     "type": "git",
     "url": "https://github.com/mcp-tool-shop-org/npm-launcher.git"
   },
-  "homepage": "https://github.com/mcp-tool-shop-org/npm-launcher"
+  "homepage": "https://github.com/mcp-tool-shop-org/npm-launcher",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "fast-check": "^4.11.0",
+    "globals": "^17.15.0"
+  }
 }

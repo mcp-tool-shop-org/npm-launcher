@@ -13,30 +13,45 @@ function sha256File(filePath) {
   return hash.digest("hex");
 }
 
+function isSafeAssetFileName(name) {
+  if (!name || name === "." || name === ".." || name.includes("..")) return false;
+  if (/[\\/\x00-\x1f\x7f]/.test(name)) return false;
+  return true;
+}
+
 /**
  * Parse a checksums.txt file (GNU coreutils format).
- * Each line: "<sha256>  <filename>"
+ * Each line: "<sha256>  <filename>" (or "<sha256> *<filename>" binary mode).
  * Returns Map<filename, sha256hex>.
  */
 function parseChecksumsTxt(buf) {
-  const text = buf.toString("utf8");
+  const text = Buffer.isBuffer(buf)
+    ? buf.toString("utf8")
+    : typeof buf === "string"
+      ? buf
+      : "";
   const map = new Map();
   for (const line of text.split(/\r?\n/)) {
     const trimmed = line.trim();
     if (!trimmed) continue;
-    // two-space separator is the GNU coreutils convention
-    const m = trimmed.match(/^([a-fA-F0-9]{64})\s{1,2}(.+)$/);
+    // two-space (text) or space+* (binary) is the GNU coreutils convention
+    const m = trimmed.match(/^([a-fA-F0-9]{64})[ \t]+\*?(.+)$/);
     if (!m) continue;
-    map.set(m[2].trim(), m[1].toLowerCase());
+    const filename = m[2].trim();
+    if (!isSafeAssetFileName(filename)) continue;
+    map.set(filename, m[1].toLowerCase());
   }
   return map;
 }
 
 /**
  * Verify a file's SHA256 matches the expected hex digest.
- * Throws on mismatch.
+ * Throws on invalid digest or mismatch.
  */
 function verifySha256(filePath, expectedHex) {
+  if (typeof expectedHex !== "string" || !/^[a-fA-F0-9]{64}$/.test(expectedHex)) {
+    throw new Error(`Invalid expected SHA256 digest for ${filePath}`);
+  }
   const actual = sha256File(filePath);
   if (actual !== expectedHex.toLowerCase()) {
     throw new Error(

@@ -3,7 +3,8 @@
 const fs = require("fs");
 const path = require("path");
 const { resolveTarget } = require("./platform");
-const { toolCacheDir, ensureDir } = require("./cache");
+const { defaultCacheDir, toolCacheRoot, toolCacheDir, ensureDir } = require("./cache");
+const { validateConfig, parseLaunchConfig } = require("./config");
 const { releaseAssetUrl, downloadToFile, get } = require("./github");
 const { parseChecksumsTxt, verifySha256 } = require("./verify");
 const { runBinary } = require("./run");
@@ -37,11 +38,12 @@ function checksumsAssetName(version) {
  * Ensure the binary is downloaded, verified, and cached.
  * Returns the absolute path to the executable.
  */
-async function ensureBinary(config) {
+async function ensureBinary(rawConfig) {
+  const config = validateConfig(rawConfig);
   if (config.quiet) setQuiet(true);
 
   const target = resolveTarget();
-  const tag = config.tag || `v${config.version}`;
+  const tag = config.tag;
   const asset = assetName(config.toolName, config.version, target);
   const checksumsFile = checksumsAssetName(config.version);
 
@@ -132,11 +134,10 @@ async function launch(config, argv) {
  * Print the cache directory for a tool+version (or the root cache dir).
  */
 function printCachePath(config) {
-  const { defaultCacheDir } = require("./cache");
   if (config && config.toolName && config.version) {
     console.log(toolCacheDir(config.toolName, config.version));
   } else if (config && config.toolName) {
-    console.log(path.join(defaultCacheDir(), config.toolName));
+    console.log(toolCacheRoot(config.toolName));
   } else {
     console.log(defaultCacheDir());
   }
@@ -146,12 +147,11 @@ function printCachePath(config) {
  * Clear cached binaries for a tool (all versions) or a specific version.
  */
 function clearCache(config) {
-  const { defaultCacheDir } = require("./cache");
   let target;
   if (config && config.toolName && config.version) {
     target = toolCacheDir(config.toolName, config.version);
   } else if (config && config.toolName) {
-    target = path.join(defaultCacheDir(), config.toolName);
+    target = toolCacheRoot(config.toolName);
   } else {
     target = defaultCacheDir();
   }
@@ -165,4 +165,13 @@ function clearCache(config) {
   process.stderr.write(`Cleared: ${target}\n`);
 }
 
-module.exports = { launch, ensureBinary, assetName, checksumsAssetName, printCachePath, clearCache };
+module.exports = {
+  launch,
+  ensureBinary,
+  assetName,
+  checksumsAssetName,
+  printCachePath,
+  clearCache,
+  validateConfig,
+  parseLaunchConfig,
+};

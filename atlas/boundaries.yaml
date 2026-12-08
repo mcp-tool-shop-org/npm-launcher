@@ -12,6 +12,10 @@ boundaries:
     globs:
       - bin/**
     role: code
+  - name: ci-example
+    globs:
+      - examples/ci/**
+    role: config
   - name: root
     globs:
       - "*"
