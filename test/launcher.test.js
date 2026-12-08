@@ -203,10 +203,8 @@ test("full launcher flow with local HTTP server", async () => {
 
   try {
     // Test checksums download + parse
-    const { get } = require("../src/github");
     const checksumsUrl = `http://127.0.0.1:${port}/checksums-1.0.0.txt`;
-    // get() uses https — we need to test the parse logic separately
-    // Fetch via http directly for integration test
+    // get() uses https — fetch via http directly for local integration test
     const httpGet = (url) => new Promise((resolve, reject) => {
       http.get(url, (res) => {
         const chunks = [];

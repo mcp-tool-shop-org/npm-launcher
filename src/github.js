@@ -4,6 +4,7 @@ const https = require("https");
 const fs = require("fs");
 const { pipeline } = require("stream");
 const { promisify } = require("util");
+const { assertSafeSegment } = require("./config");
 
 const streamPipeline = promisify(pipeline);
 
@@ -11,27 +12,57 @@ const UA = "mcptoolshop-launcher";
 const MAX_REDIRECTS = 5;
 const TIMEOUT_MS = 30_000; // 30s per request
 
+function resolveHttpsUrl(rawUrl, baseUrl) {
+  const parsed = baseUrl ? new URL(rawUrl, baseUrl) : new URL(rawUrl);
+  if (parsed.protocol !== "https:") {
+    throw new Error(`Refusing non-HTTPS URL: ${parsed.toString()}`);
+  }
+  return parsed.toString();
+}
+
+function nextRedirectUrl(res, currentUrl, redirectsLeft) {
+  if (
+    res.statusCode >= 300 &&
+    res.statusCode < 400 &&
+    res.headers &&
+    res.headers.location
+  ) {
+    if (redirectsLeft <= 0) {
+      throw new Error(`Too many redirects for ${currentUrl}`);
+    }
+    return resolveHttpsUrl(res.headers.location, currentUrl);
+  }
+  return null;
+}
+
 /**
- * GET a URL, following redirects. Returns { status, body }.
+ * GET a URL, following HTTPS redirects. Returns { status, body }.
  */
 function get(url, headers = {}, redirectsLeft = MAX_REDIRECTS) {
+  let safeUrl;
+  try {
+    safeUrl = resolveHttpsUrl(url);
+  } catch (err) {
+    return Promise.reject(err);
+  }
+
   return new Promise((resolve, reject) => {
     const opts = {
       headers: { "User-Agent": UA, ...headers },
       timeout: TIMEOUT_MS,
     };
-    const req = https.get(url, opts, (res) => {
-      if (
-        res.statusCode >= 300 &&
-        res.statusCode < 400 &&
-        res.headers.location
-      ) {
-        if (redirectsLeft <= 0) {
-          reject(new Error(`Too many redirects for ${url}`));
-          return;
-        }
+    const req = https.get(safeUrl, opts, (res) => {
+      let nextUrl;
+      try {
+        nextUrl = nextRedirectUrl(res, safeUrl, redirectsLeft);
+      } catch (err) {
         res.resume();
-        resolve(get(res.headers.location, headers, redirectsLeft - 1));
+        reject(err);
+        return;
+      }
+      if (nextUrl) {
+        res.resume();
+        resolve(get(nextUrl, headers, redirectsLeft - 1));
         return;
       }
 
@@ -44,35 +75,42 @@ function get(url, headers = {}, redirectsLeft = MAX_REDIRECTS) {
     });
     req.on("timeout", () => {
       req.destroy();
-      reject(new Error(`Request timed out after ${TIMEOUT_MS / 1000}s: ${url}`));
+      reject(new Error(`Request timed out after ${TIMEOUT_MS / 1000}s: ${safeUrl}`));
     });
     req.on("error", reject);
   });
 }
 
 /**
- * Download a URL to a local file, following redirects.
+ * Download a URL to a local file, following HTTPS redirects.
  * Writes to a .tmp file first, then renames on success (atomic).
  */
 function downloadToFile(url, outPath, headers = {}, redirectsLeft = MAX_REDIRECTS) {
+  let safeUrl;
+  try {
+    safeUrl = resolveHttpsUrl(url);
+  } catch (err) {
+    return Promise.reject(err);
+  }
+
   const tmpPath = outPath + ".tmp";
   return new Promise((resolve, reject) => {
     const opts = {
       headers: { "User-Agent": UA, ...headers },
       timeout: TIMEOUT_MS,
     };
-    const req = https.get(url, opts, (res) => {
-      if (
-        res.statusCode >= 300 &&
-        res.statusCode < 400 &&
-        res.headers.location
-      ) {
-        if (redirectsLeft <= 0) {
-          reject(new Error(`Too many redirects for ${url}`));
-          return;
-        }
+    const req = https.get(safeUrl, opts, (res) => {
+      let nextUrl;
+      try {
+        nextUrl = nextRedirectUrl(res, safeUrl, redirectsLeft);
+      } catch (err) {
         res.resume();
-        downloadToFile(res.headers.location, outPath, headers, redirectsLeft - 1)
+        reject(err);
+        return;
+      }
+      if (nextUrl) {
+        res.resume();
+        downloadToFile(nextUrl, outPath, headers, redirectsLeft - 1)
           .then(resolve)
           .catch(reject);
         return;
@@ -80,7 +118,7 @@ function downloadToFile(url, outPath, headers = {}, redirectsLeft = MAX_REDIRECT
 
       if (res.statusCode !== 200) {
         res.resume();
-        reject(new Error(`Download failed (HTTP ${res.statusCode}): ${url}`));
+        reject(new Error(`Download failed (HTTP ${res.statusCode}): ${safeUrl}`));
         return;
       }
 
@@ -100,7 +138,7 @@ function downloadToFile(url, outPath, headers = {}, redirectsLeft = MAX_REDIRECT
     req.on("timeout", () => {
       req.destroy();
       try { fs.unlinkSync(tmpPath); } catch {}
-      reject(new Error(`Download timed out after ${TIMEOUT_MS / 1000}s: ${url}`));
+      reject(new Error(`Download timed out after ${TIMEOUT_MS / 1000}s: ${safeUrl}`));
     });
     req.on("error", (err) => {
       try { fs.unlinkSync(tmpPath); } catch {}
@@ -113,7 +151,11 @@ function downloadToFile(url, outPath, headers = {}, redirectsLeft = MAX_REDIRECT
  * Build a GitHub Release asset download URL.
  */
 function releaseAssetUrl(owner, repo, tag, assetName) {
-  return `https://github.com/${owner}/${repo}/releases/download/${tag}/${assetName}`;
+  const safeOwner = assertSafeSegment(owner, "owner");
+  const safeRepo = assertSafeSegment(repo, "repo");
+  const safeTag = assertSafeSegment(tag, "tag", { allowPlus: true, allowSlash: true });
+  const safeAsset = assertSafeSegment(assetName, "assetName", { allowPlus: true });
+  return `https://github.com/${safeOwner}/${safeRepo}/releases/download/${safeTag}/${safeAsset}`;
 }
 
-module.exports = { get, downloadToFile, releaseAssetUrl };
+module.exports = { get, downloadToFile, releaseAssetUrl, resolveHttpsUrl, nextRedirectUrl };

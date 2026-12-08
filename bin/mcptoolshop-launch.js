@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 "use strict";
 
-const { launch, printCachePath, clearCache } = require("../src/index");
+const { launch, printCachePath, clearCache, parseLaunchConfig } = require("../src/index");
 
 const earlyArg = process.argv[2];
 // A wrapper sets this before requiring us. When it is set, the launcher is
@@ -68,21 +68,9 @@ if (!raw) {
 
 let config;
 try {
-  config = JSON.parse(raw);
-} catch {
-  process.stderr.write(
-    "Error: MCPTOOLSHOP_LAUNCH_CONFIG is not valid JSON.\n"
-  );
-  process.exit(2);
-}
-
-// Validate required fields
-const required = ["toolName", "owner", "repo", "version"];
-const missing = required.filter((k) => !config[k]);
-if (missing.length > 0) {
-  process.stderr.write(
-    `Error: Missing required config fields: ${missing.join(", ")}\n`
-  );
+  config = parseLaunchConfig(raw);
+} catch (err) {
+  process.stderr.write(`Error: ${err.message}\n`);
   process.exit(2);
 }
 

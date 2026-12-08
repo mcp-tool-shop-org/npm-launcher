@@ -2,6 +2,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { assertSafeSegment } = require("./config");
 
 const LOCK_STALE_MS = 60_000; // consider lock stale after 60s
 const LOCK_POLL_MS = 500;
@@ -13,7 +14,8 @@ const LOCK_MAX_WAIT_MS = 30_000;
  * Stale locks (older than LOCK_STALE_MS) are broken automatically.
  */
 async function acquireLock(cacheDir, assetName) {
-  const lockPath = path.join(cacheDir, `.${assetName}.lock`);
+  const safeAsset = assertSafeSegment(assetName, "assetName", { allowPlus: true });
+  const lockPath = path.join(cacheDir, `.${safeAsset}.lock`);
   const start = Date.now();
 
   while (true) {
@@ -47,7 +49,8 @@ async function acquireLock(cacheDir, assetName) {
       if (Date.now() - start > LOCK_MAX_WAIT_MS) {
         throw new Error(
           `Timed out waiting for lock: ${lockPath}\n` +
-          `  Hint: Another download may be in progress. Delete the lock file to retry.`
+          `  Hint: Another download may be in progress. Delete the lock file to retry.`,
+          { cause: err }
         );
       }
 
