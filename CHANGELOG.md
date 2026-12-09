@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.2.1] - 2026-12-08
+
+### Security
+
+- **Input validation & path/URL hardening** (#15): added `validateConfig` and `assertSafeSegment` (`src/config.js`) and tightened path, lockfile, checksum, and HTTPS redirect handling across `src/cache.js`, `src/github.js`, `src/index.js`, `src/lock.js`, `src/verify.js`, and `bin/mcptoolshop-launch.js`.
+- **Supply-chain & CI/CD hardening** (#14, #15, #16): pinned all GitHub Actions to commit SHAs, added Dependabot and `.github/workflows/scorecard.yml`, upgraded `release.yml` to immutable draft-first staging with SLSA build provenance, Cosign `.sigstore.json` bundles, and npm OIDC Trusted Publishing, updated `SECURITY.md`, and added OpenSSF Best Practices badge.
+- **Site dependency audit fix** (#12): resolved npm audit vulnerabilities in `site/package-lock.json`.
+
+### Added
+
+- **Property-based fuzzing & lint gate** (#15): added `fast-check` fuzz tests (`test/fuzz/fuzz.property.test.js`), ESLint zero-warning configuration (`eslint.config.mjs`), `npm run verify`, and `CONTRIBUTING.md`.
+
+### Changed
+
+- **Atlas pin** (#11, #13): updated CI Atlas check to `@dogfood-lab/atlas@1.28.0` and refreshed repository map.
+
 ## [1.2.0] - 2026-10-22
 
 ### Changed
