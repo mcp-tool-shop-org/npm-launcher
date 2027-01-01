@@ -132,7 +132,8 @@ jobs:
           import { optimize } from "svgo";
           import assert from "node:assert/strict";
           const result = optimize('<svg xmlns="http://www.w3.org/2000/svg"><style>.mark{fill:red}</style><rect class="mark" width="9" height="9"/></svg>');
-          assert.match(result.data, /fill="(?:red|#f00)"/);
+          assert.match(result.data, /<(?:path|rect)\b[^>]*\b(?:fill="|style="fill:)(?:red|#f00)"/);
+          assert.doesNotMatch(result.data, /<style\b|class="mark"/);
           NODE
           npm run build
       - name: Audit backpropagate example dependencies
