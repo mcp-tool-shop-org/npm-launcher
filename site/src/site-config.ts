@@ -19,7 +19,7 @@ export const config: SiteConfig = {
     previews: [
       { label: 'End user', code: 'npx @mcptoolshop/sovereignty tutorial' },
       { label: 'Wrapper', code: 'process.env.MCPTOOLSHOP_LAUNCH_CONFIG = JSON.stringify({\n  toolName: "sovereignty",\n  owner: "mcp-tool-shop-org",\n  repo: "sovereignty",\n  version: "1.4.0",\n});\nrequire("@mcptoolshop/npm-launcher/bin/mcptoolshop-launch.js");' },
-      { label: 'CI', code: 'pyinstaller --onefile --name sovereignty src/__main__.py\nsha256sum dist/* > checksums-1.4.0.txt' },
+      { label: 'CI', code: 'pyinstaller --onefile --name sovereignty src/__main__.py\n(cd dist && sha256sum *) > checksums-1.4.0.txt' },
     ],
   },
 

@@ -328,3 +328,66 @@ test("the tool sees its own name as argv[0], not the asset's file name", () => {
   const { out } = runVia(seedCachedTool(), ["-e", "console.log(process.argv0)"]);
   assert.equal(out.trim(), "passthru");
 });
+
+// Run the actual CLI with only the upstream HTTPS responses replaced. Record
+// every publication so even a transient rename followed by deletion fails.
+function serveFixture() {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const { Readable } = require("node:stream");
+  const { EventEmitter } = require("node:events");
+  const { ASSET, SCENARIO, DESTINATION, RECEIPT } = process.env;
+  const bytes = process.platform === "win32" ? fs.readFileSync(process.execPath)
+    : Buffer.from("#!/bin/sh\necho " + process.version + "\n");
+  const digest = require("node:crypto").createHash("sha256").update(bytes).digest("hex");
+  const manifest = Buffer.from(digest + "  " + ASSET + "\n");
+  require("node:https").get = (url, _opts, callback) => {
+    const sums = String(url).endsWith(".txt");
+    const res = Readable.from([sums ? manifest : SCENARIO === "bad" ? Buffer.from("invalid") : bytes]);
+    res.statusCode = !sums && SCENARIO === "offline" ? 503 : 200;
+    res.headers = {};
+    process.nextTick(callback, res);
+    return new EventEmitter();
+  };
+  const rename = fs.renameSync;
+  fs.renameSync = (from, to) => {
+    if (path.resolve(to) === DESTINATION) {
+      fs.appendFileSync(RECEIPT, String(fs.statSync(from).mode & 0o111) + "\n");
+    }
+    return rename(from, to);
+  };
+}
+
+test("CLI publishes only verified, executable cache entries and cleans up failures", (t) => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "launcher-stage-"));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+  const target = resolveTarget();
+  const asset = 'probe-1.0.0-' + target.os + '-' + target.arch + target.ext;
+  const dir = path.join(tmp, "mcptoolshop", "probe", "1.0.0");
+  const receipt = path.join(tmp, "published");
+  const preload = path.join(tmp, "fixture.cjs");
+  fs.writeFileSync(preload, "(" + serveFixture.toString() + ")()");
+  function run(scenario) {
+    return execFileSync(process.execPath, ["--require", preload, CLI_PATH, "--version"], {
+      encoding: "utf8", stdio: "pipe",
+      env: {
+        ...process.env, LOCALAPPDATA: tmp, XDG_CACHE_HOME: tmp, SCENARIO: scenario,
+        ASSET: asset, DESTINATION: path.join(dir, asset), RECEIPT: receipt,
+        MCPTOOLSHOP_LAUNCH_CONFIG: JSON.stringify({
+          toolName: "probe", owner: "o", repo: "r", version: "1.0.0", quiet: true,
+        }),
+      },
+    });
+  }
+  assert.throws(() => run("bad"), /SHA256 mismatch/);
+  assert.deepEqual(fs.readdirSync(dir), []);
+  assert.throws(() => run("offline"), /HTTP 503/);
+  assert.deepEqual(fs.readdirSync(dir), []);
+  assert.equal(fs.existsSync(receipt), false);
+  assert.equal(run("ok").trim(), process.version);
+  assert.equal(run("offline").trim(), process.version);
+  assert.deepEqual(fs.readdirSync(dir), [asset]);
+  const records = fs.readFileSync(receipt, "utf8").trim().split("\n");
+  assert.equal(records.length, 1);
+  if (process.platform !== "win32") assert.equal(Number(records[0]), 0o111);
+});

@@ -40,7 +40,7 @@ If you are an **end user** of a tool that uses npm-launcher, you do not need to 
 
 3. **Build your binaries.** Use PyInstaller, `go build`, `cargo build --release`, or any build tool. Name the output files following the asset naming convention above.
 
-4. **Generate checksums.** Run `sha256sum dist/* > checksums-1.0.0.txt` (or equivalent) to create the checksums file in GNU coreutils format.
+4. **Generate checksums.** Run `(cd dist && sha256sum *) > checksums-1.0.0.txt` (or equivalent) to create the checksums file in GNU coreutils format. Each entry must use the release filename without a directory prefix.
 
 5. **Create a GitHub Release.** Tag your commit (e.g. `v1.0.0`) and upload all binaries plus the checksums file to the release.
 
