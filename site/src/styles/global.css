@@ -1,3 +1,12 @@
 @import "tailwindcss";
 @import "@mcptoolshop/site-theme/styles/theme.css";
 @source "../../node_modules/@mcptoolshop/site-theme";
+
+/* Let long names wrap at narrow widths. Code samples retain their own scroll area. */
+main :is(h1, h2, h3, p, li), footer {
+  overflow-wrap: anywhere;
+}
+
+main .grid > * {
+  min-width: 0;
+}
