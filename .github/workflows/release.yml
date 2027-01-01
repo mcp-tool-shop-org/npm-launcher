@@ -10,7 +10,7 @@ name: Release
 #   1. build: npm ci, lint, verify, audit, pack tarball, extract changelog notes.
 #   2. stage-draft: sha256 checksums, actions/attest-build-provenance, keyless
 #      Cosign .sigstore.json bundles, create --draft GitHub Release.
-#   3. publish-npm: npm publish --provenance --access public via OIDC.
+#   3. publish-npm: publish the staged archive via OIDC and verify registry bytes.
 #   4. publish-release: gh release edit "$TAG" --draft=false to seal release.
 #
 # Compensators (org workflow standard NAMED_COMPENSATORS — the two steps below
@@ -132,14 +132,35 @@ jobs:
       - name: Verify (repo contract — unit + fuzz test suite)
         run: npm run verify
 
-      - name: npm pack dry-run (shape check)
-        run: npm pack --dry-run
-
-      - name: Pack release tarball
+      - name: Pack release tarball and check for an existing version
+        env:
+          PKG_VERSION: ${{ steps.tag.outputs.version }}
         run: |
-          mkdir -p dist-tarballs
+          mkdir dist-tarballs
           npm pack --pack-destination "$GITHUB_WORKSPACE/dist-tarballs"
-          ls -la dist-tarballs
+          set -euo pipefail
+          shopt -s nullglob
+          files=(./dist-tarballs/*.tgz)
+          if (( ${#files[@]} != 1 )); then
+            echo "::error::Expected exactly one packed release archive"
+            exit 1
+          fi
+          tarball="${files[0]}"
+          integrity="sha512-$(openssl dgst -sha512 -binary "$tarball" | openssl base64 -A)"
+          package="@mcptoolshop/npm-launcher@${PKG_VERSION}"
+          if metadata=$(npm view "$package" dist.integrity --json --prefer-online); then
+            published=$(jq -er 'select(type == "string")' <<< "$metadata")
+            if [[ "$published" != "$integrity" ]]; then
+              echo "::error::The existing npm version has different archive bytes"
+              exit 1
+            fi
+          else
+            jq -e '.error.code == "E404"' <<< "$metadata" >/dev/null || {
+              echo "::error::Could not determine npm package state"
+              exit 1
+            }
+            published=''
+          fi
 
       - name: Extract CHANGELOG section for release notes
         env:
@@ -183,6 +204,8 @@ jobs:
 
   stage-draft:
     name: Attest, Cosign, and stage draft release
+    outputs:
+      integrity: ${{ steps.digest.outputs.integrity }}
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -202,6 +225,20 @@ jobs:
         with:
           name: release-notes
           path: .
+
+      - name: Verify a single archive and record its integrity
+        id: digest
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(./release-assets/*.tgz)
+          if (( ${#files[@]} != 1 )); then
+            echo "::error::Expected exactly one packed release archive"
+            exit 1
+          fi
+          tarball="${files[0]}"
+          integrity="sha512-$(openssl dgst -sha512 -binary "$tarball" | openssl base64 -A)"
+          echo "integrity=$integrity" >> "$GITHUB_OUTPUT"
 
       - name: Generate SHA-256 checksums
         env:
@@ -283,15 +320,54 @@ jobs:
             fi
           done
 
-      - name: Publish to npm with provenance (OIDC trusted publisher, no token)
+      - name: Download the same artifact used for staging
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-tarball
+          path: dist-tarballs
+
+      - name: Publish the attested tarball and verify registry integrity
         env:
           PKG_VERSION: ${{ needs.build.outputs.version }}
+          STAGED_INTEGRITY: ${{ needs.stage-draft.outputs.integrity }}
         run: |
-          if npm view "@mcptoolshop/npm-launcher@${PKG_VERSION}" version >/dev/null 2>&1; then
-            echo "::notice::@mcptoolshop/npm-launcher@${PKG_VERSION} is already published on npm; skipping publish."
-          else
-            npm publish --provenance --access public
+          set -euo pipefail
+          shopt -s nullglob
+          files=(./dist-tarballs/*.tgz)
+          if (( ${#files[@]} != 1 )); then
+            echo "::error::Expected exactly one packed release archive"
+            exit 1
           fi
+          tarball="${files[0]}"
+          integrity="sha512-$(openssl dgst -sha512 -binary "$tarball" | openssl base64 -A)"
+          [[ "$integrity" == "$STAGED_INTEGRITY" ]] || { echo "::error::Staged digest mismatch"; exit 1; }
+          package="@mcptoolshop/npm-launcher@${PKG_VERSION}"
+          if metadata=$(npm view "$package" dist.integrity --json --prefer-online); then
+            published=$(jq -er 'select(type == "string")' <<< "$metadata")
+            if [[ "$published" != "$integrity" ]]; then
+              echo "::error::The existing npm version has different archive bytes"
+              exit 1
+            fi
+          else
+            jq -e '.error.code == "E404"' <<< "$metadata" >/dev/null || {
+              echo "::error::Could not determine npm package state"
+              exit 1
+            }
+            published=''
+          fi
+          if [[ -n "$published" ]]; then
+            echo "Registry already has the identical archive."
+          else
+            npm publish "$tarball" --provenance --access public
+          fi
+          for wait in 1 2 4 8 16; do
+            if [[ "$(npm view "$package" dist.integrity --prefer-online)" == "$integrity" ]]; then
+              exit 0
+            fi
+            sleep "$wait"
+          done
+          echo "::error::Registry archive integrity could not be confirmed"
+          exit 1
 
   publish-release:
     name: Seal immutable GitHub Release
