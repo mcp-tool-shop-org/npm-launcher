@@ -97,20 +97,20 @@ async function ensureBinary(rawConfig) {
     // Download binary
     const assetUrl = releaseAssetUrl(config.owner, config.repo, tag, asset);
     info(`Downloading ${asset}...`);
-    await downloadToFile(assetUrl, binPath);
-
-    // Verify checksum — delete on mismatch so next run retries
-    info("Verifying SHA256...");
+    // The unlocked cache hit above must see only complete, verified executables.
+    // Keep each writer on the cache filesystem, isolated even if a lock goes stale.
+    const staging = fs.mkdtempSync(path.join(cacheDir, ".download-"));
     try {
-      verifySha256(binPath, expected);
-    } catch (err) {
-      try { fs.unlinkSync(binPath); } catch {}
-      throw err;
-    }
-
-    // Make executable on Unix
-    if (process.platform !== "win32") {
-      fs.chmodSync(binPath, 0o755);
+      const candidate = path.join(staging, asset);
+      await downloadToFile(assetUrl, candidate);
+      info("Verifying SHA256...");
+      verifySha256(candidate, expected);
+      if (process.platform !== "win32") {
+        fs.chmodSync(candidate, 0o755);
+      }
+      fs.renameSync(candidate, binPath);
+    } finally {
+      fs.rmSync(staging, { recursive: true, force: true });
     }
 
     info("Ready.");

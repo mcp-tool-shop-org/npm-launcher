@@ -73,7 +73,7 @@ The key steps are:
 pyinstaller --onefile --name my-tool src/__main__.py
 
 # Generate checksums (GNU coreutils format)
-sha256sum dist/* > checksums-1.0.0.txt
+(cd dist && sha256sum *) > checksums-1.0.0.txt
 ```
 
 ## Step 4: Publish the wrapper
