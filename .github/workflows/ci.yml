@@ -125,6 +125,16 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm audit --audit-level=moderate
+      - name: Check SVG selectors and build the documentation site
+        working-directory: site
+        run: |
+          node --input-type=module <<'NODE'
+          import { optimize } from "svgo";
+          import assert from "node:assert/strict";
+          const result = optimize('<svg xmlns="http://www.w3.org/2000/svg"><style>.mark{fill:red}</style><rect class="mark" width="9" height="9"/></svg>');
+          assert.match(result.data, /fill="(?:red|#f00)"/);
+          NODE
+          npm run build
       - name: Audit backpropagate example dependencies
         working-directory: examples/backpropagate
         run: |
