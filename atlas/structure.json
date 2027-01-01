@@ -4,7 +4,7 @@
       "dynamicReads": 0,
       "dynamicSpawns": 0,
       "dynamicSpawnsInTests": 0,
-      "dynamicWrites": 0,
+      "dynamicWrites": 1,
       "entryPoints": [],
       "externals": 0,
       "files": [
@@ -13,7 +13,54 @@
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "72d62667043e6ec09b6e1f4ad4a0c54dbd9c0b0f17b22988462ad34cf7f66cd1",
+          "entry": "verifyWrapper",
+          "entryRule": 1,
+          "exports": [
+            "verifyWrapper"
+          ],
+          "failurePaths": [
+            {
+              "in": "verifyWrapper",
+              "kind": "throw",
+              "line": 19
+            },
+            {
+              "in": "verifyWrapper",
+              "kind": "throw",
+              "line": 22
+            },
+            {
+              "in": "verifyWrapper",
+              "kind": "throw",
+              "line": 25
+            },
+            {
+              "in": "file",
+              "kind": "throw",
+              "line": 29
+            },
+            {
+              "in": "verifyWrapper",
+              "kind": "throw",
+              "line": 35
+            },
+            {
+              "in": "verifyWrapper",
+              "kind": "throw",
+              "line": 38
+            },
+            {
+              "in": "verifyWrapper",
+              "kind": "throw",
+              "line": 41
+            }
+          ],
+          "hash": "82cbdd1ff86558d0bfc728b86f0571a652886390ba9bd19520333ed5d9cb5bce",
+          "path": ".github/verify-wrapper.js",
+          "sequences": []
+        },
+        {
+          "hash": "206c734afa2302d481ab9994c138f55b5a8c17ed879675a9018855d0154c75d2",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -21,7 +68,7 @@
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "24dbe8befd8e4dbe943602ea285feaf3e4365df0251589b59e5df77ad612e47d",
+          "hash": "ad365546a5b24c51135d764294f16ce2afe5de12c0d52fe324455065d2b7d10e",
           "path": ".github/workflows/publish-wrapper.yml"
         },
         {
@@ -39,8 +86,21 @@
       "importConfidence": "full",
       "name": ".github",
       "origin": "authored",
+      "outsidePlaces": [
+        {
+          "reads": 3,
+          "where": [
+            "caller"
+          ],
+          "writes": 0
+        }
+      ],
+      "outsideReads": 3,
       "role": "config",
-      "testedBy": 0,
+      "testRunners": [
+        "node --test"
+      ],
+      "testedBy": 1,
       "unresolvedSites": 0
     },
     {
@@ -198,7 +258,7 @@
           "path": ".gitignore"
         },
         {
-          "hash": "baae3ca0bbf3be65de8cd189dcad22d182313d321bee93a1e51c3f3a1f81f32e",
+          "hash": "87644b1fedfe44b827b998a10252954f585113c77d59494047199882bf1677bb",
           "path": "CHANGELOG.md"
         },
         {
@@ -230,7 +290,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "ad9449a81f25bab1fd70710b58a36b5b7c509859696dfb51b8215fc83f0294ea",
+          "hash": "2c3a65c28f55b34c8e5980ef13630aa9d0cb987fd3d7f0e80f2791486788459a",
           "path": "README.md"
         },
         {
@@ -298,11 +358,11 @@
           "path": "eslint.config.mjs"
         },
         {
-          "hash": "e4cb12074258cb1f6fce0e05b26b5c6e233fbdd0b1092eabf4ab60392fa01b77",
+          "hash": "8722d55b2e3ed47caed55d85bfe2de29de76779dcf1a0d00f461f0fed8062466",
           "path": "package-lock.json"
         },
         {
-          "hash": "18acd9c492bbea2b2331293f56739bc4679d64921de6696371f577455205cbbd",
+          "hash": "998a7f8ff674180b77c2347ac5584f80511b67824a3fa573f87fea026c1796c8",
           "path": "package.json"
         }
       ],
@@ -382,11 +442,11 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "c7c4430187f65ae5492eb9b95e4662ad80a1ec0e0a07c487461e14e709a3d466",
+          "hash": "d233aeb4e3e9927e583616be90288763d24b96a455b6c711e9aafd5a5417680f",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "17ed487ab5049bb52f8c5e35f77f21be7da639f1fb6a3fa70e9b02ffabfe7be6",
+          "hash": "ed0c611dd651c27c54f9524f385404293f7391bb517d5d9ea640f3002b781998",
           "path": "site/package.json"
         },
         {
@@ -427,7 +487,7 @@
           "path": "site/src/content.config.ts"
         },
         {
-          "hash": "1dd20a3c9f2b4c24344a5ebea2866cf25c50a48126b044c047b1070589f41aac",
+          "hash": "f6a8ad7dfbefb00a541e8793377d87457ce2176282a5b58e0861f2b69fae98f6",
           "path": "site/src/content/docs/handbook/beginners.md"
         },
         {
@@ -447,7 +507,7 @@
           "path": "site/src/content/docs/handbook/security.md"
         },
         {
-          "hash": "513b1652dc74fe9f4bddb908c59a4f975d5cf4ae2805809aa0b4a9508e166e69",
+          "hash": "804a02bbbbcf2b5933a5eb23e39500b134f26561874c69e6dafc8fe139d2e5a3",
           "path": "site/src/content/docs/handbook/wrapper-guide.md"
         },
         {
@@ -556,7 +616,7 @@
         },
         {
           "constantOnly": true,
-          "hash": "fa3665572e5eb4af9056cf03f0080d90f7d2566bc86386e7d7a45a76a4425063",
+          "hash": "2093d56139dd9064e4e19caaa4bfb16061622f7a397bf0234470a6dabb895255",
           "importNames": [
             {
               "form": "import",
@@ -664,7 +724,7 @@
       "dynamicReads": 3,
       "dynamicSpawns": 0,
       "dynamicSpawnsInTests": 0,
-      "dynamicWrites": 0,
+      "dynamicWrites": 1,
       "entryPoints": [
         "src/index.js"
       ],
@@ -896,24 +956,9 @@
               "in": "ensureBinary",
               "kind": "throw",
               "line": 89
-            },
-            {
-              "in": "ensureBinary",
-              "kind": "catch",
-              "line": 106
-            },
-            {
-              "in": "ensureBinary",
-              "kind": "catch",
-              "line": 107
-            },
-            {
-              "in": "ensureBinary",
-              "kind": "throw",
-              "line": 108
             }
           ],
-          "hash": "39cc2b31ce73c6166da8cb4358c85339b7cd8fecb8d7878818704cbc6df36f2c",
+          "hash": "b6c40e90f402619cc28aac4353c2643fbdff3873b417d41bb89eec7a0afe03f2",
           "importsFiles": [
             "src/cache.js",
             "src/config.js",
@@ -1013,21 +1058,21 @@
                   }
                 },
                 {
-                  "line": 100,
+                  "line": 105,
                   "name": "downloadToFile",
                   "target": {
                     "file": "src/github.js"
                   }
                 },
                 {
-                  "line": 103,
+                  "line": 106,
                   "name": "info",
                   "target": {
                     "file": "src/log.js"
                   }
                 },
                 {
-                  "line": 105,
+                  "line": 107,
                   "name": "verifySha256",
                   "target": {
                     "file": "src/verify.js"
@@ -1181,7 +1226,7 @@
                   "via": "ensureBinary"
                 },
                 {
-                  "line": 100,
+                  "line": 105,
                   "name": "downloadToFile",
                   "target": {
                     "file": "src/github.js"
@@ -1189,7 +1234,7 @@
                   "via": "ensureBinary"
                 },
                 {
-                  "line": 103,
+                  "line": 106,
                   "name": "info",
                   "target": {
                     "file": "src/log.js"
@@ -1197,7 +1242,7 @@
                   "via": "ensureBinary"
                 },
                 {
-                  "line": 105,
+                  "line": 107,
                   "name": "verifySha256",
                   "target": {
                     "file": "src/verify.js"
@@ -1432,8 +1477,8 @@
     },
     {
       "dynamicReads": 0,
-      "dynamicSpawns": 0,
-      "dynamicSpawnsInTests": 0,
+      "dynamicSpawns": 1,
+      "dynamicSpawnsInTests": 1,
       "dynamicWrites": 0,
       "entryPoints": [],
       "externals": 0,
@@ -1487,7 +1532,7 @@
           "path": "test/fuzz/package.json"
         },
         {
-          "hash": "5cb5500691bad30b3acc79004b895ef3b47b6f41914267c588181f694630c672",
+          "hash": "f6efab56d83c96bff7e68f47f317b64236690848b7ebb5e2df3e38a3be99a13f",
           "importOrder": [
             "src/verify.js",
             "src/platform.js",
@@ -1504,6 +1549,14 @@
           "spawns": [
             "bin/mcptoolshop-launch.js"
           ],
+          "testFramework": "node --test"
+        },
+        {
+          "hash": "11694b0d8fc66d9d010df6cc4b2d1d46c3c598c96307bea9de2b514b68ed73f7",
+          "importsFiles": [
+            ".github/verify-wrapper.js"
+          ],
+          "path": "test/wrapper.test.js",
           "testFramework": "node --test"
         },
         {
@@ -1716,6 +1769,15 @@
           "step": "Audit site dependencies"
         },
         {
+          "dir": "site",
+          "job": "audit",
+          "programs": [
+            "node",
+            "npm"
+          ],
+          "step": "Check SVG selectors and build the documentation site"
+        },
+        {
           "dir": "examples/backpropagate",
           "job": "audit",
           "programs": [
@@ -1831,6 +1893,11 @@
           "files": 1
         },
         {
+          "boundary": "site",
+          "depth": 0,
+          "files": 5
+        },
+        {
           "boundary": "sovereignty",
           "depth": 0,
           "files": 1
@@ -1843,7 +1910,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 2
+          "files": 3
         },
         {
           "boundary": "xrpl-camp",
@@ -1853,6 +1920,15 @@
         {
           "boundary": "xrpl-lab",
           "depth": 0,
+          "files": 1
+        },
+        {
+          "boundary": ".github",
+          "depth": 1,
+          "enters": {
+            "file": ".github/verify-wrapper.js",
+            "from": "test/wrapper.test.js"
+          },
           "files": 1
         }
       ],
@@ -1887,6 +1963,21 @@
           "via": "eslint eslint.config.mjs"
         },
         {
+          "job": "audit",
+          "matched": true,
+          "path": "site/astro.config.mjs",
+          "runKind": "executes",
+          "via": "astro build"
+        },
+        {
+          "directory": true,
+          "job": "audit",
+          "matched": true,
+          "path": "site/src/",
+          "runKind": "executes",
+          "via": "astro build"
+        },
+        {
           "directory": true,
           "job": "test",
           "matched": true,
@@ -1914,9 +2005,15 @@
           "matched": true,
           "path": "test/launcher.test.js",
           "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/wrapper.test.js",
+          "runKind": "executes"
         }
       ],
-      "runsCount": 8,
+      "runsCount": 11,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -1932,7 +2029,7 @@
       "tests": [
         {
           "coverage": true,
-          "files": 2,
+          "files": 3,
           "job": "test",
           "junit": true,
           "runner": "node --test",
@@ -2129,14 +2226,12 @@
       "checksCount": 0,
       "commands": [
         {
+          "dir": "",
           "job": "publish",
           "programs": [
-            "echo",
-            "node",
-            "test",
-            "wc"
+            "node"
           ],
-          "step": "Verify wrapper exists + version matches"
+          "step": "Verify wrapper identity, version, entry point and documentation"
         },
         {
           "job": "publish",
@@ -2155,6 +2250,24 @@
       ],
       "elsewhere": [],
       "file": ".github/workflows/publish-wrapper.yml",
+      "gated": [
+        {
+          "jobs": [
+            "publish"
+          ],
+          "pushes": false,
+          "sends": [
+            "publishesTo:npm",
+            "packages:{\"chosenBy\":\"run\",\"registry\":\"npm\"}"
+          ],
+          "stages": [],
+          "when": {
+            "branches": [
+              "main"
+            ]
+          }
+        }
+      ],
       "jobs": [
         {
           "basis": "declared",
@@ -2187,65 +2300,33 @@
         }
       ],
       "landings": [],
-      "mentions": [
-        {
-          "job": "publish",
-          "path": "examples/backpropagate/LICENSE"
-        },
-        {
-          "job": "publish",
-          "path": "examples/backpropagate/README.md"
-        },
-        {
-          "job": "publish",
-          "path": "examples/backpropagate/package.json"
-        },
-        {
-          "job": "publish",
-          "path": "examples/sovereignty/LICENSE"
-        },
-        {
-          "job": "publish",
-          "path": "examples/sovereignty/README.md"
-        },
-        {
-          "job": "publish",
-          "path": "examples/sovereignty/package.json"
-        },
-        {
-          "job": "publish",
-          "path": "examples/xrpl-camp/LICENSE"
-        },
-        {
-          "job": "publish",
-          "path": "examples/xrpl-camp/README.md"
-        },
-        {
-          "job": "publish",
-          "path": "examples/xrpl-camp/package.json"
-        },
-        {
-          "job": "publish",
-          "path": "examples/xrpl-lab/LICENSE"
-        },
-        {
-          "job": "publish",
-          "path": "examples/xrpl-lab/README.md"
-        },
-        {
-          "job": "publish",
-          "path": "examples/xrpl-lab/package.json"
-        }
-      ],
+      "mentions": [],
       "name": "Publish wrapper",
       "permissions": [
         "contents:read"
       ],
       "pushes": false,
-      "reach": [],
+      "reach": [
+        {
+          "boundary": ".github",
+          "depth": 0,
+          "files": 1
+        }
+      ],
       "readers": [],
-      "runs": [],
-      "runsCount": 0,
+      "runs": [
+        {
+          "job": "publish",
+          "path": ".github/verify-wrapper.js",
+          "runKind": "executes",
+          "when": {
+            "branches": [
+              "main"
+            ]
+          }
+        }
+      ],
+      "runsCount": 1,
       "secrets": [
         "NPM_TOKEN"
       ],
@@ -2255,32 +2336,8 @@
         "opensIssues": false,
         "opensIssuesOnFailure": false,
         "opensPullRequests": false,
-        "packages": [
-          {
-            "dir": "examples/backpropagate",
-            "name": "@mcptoolshop/backpropagate",
-            "registry": "npm"
-          },
-          {
-            "dir": "examples/sovereignty",
-            "name": "@mcptoolshop/sovereignty",
-            "registry": "npm"
-          },
-          {
-            "dir": "examples/xrpl-camp",
-            "name": "@mcptoolshop/xrpl-camp",
-            "registry": "npm"
-          },
-          {
-            "dir": "examples/xrpl-lab",
-            "name": "@mcptoolshop/xrpl-lab",
-            "registry": "npm"
-          }
-        ],
-        "publishes": true,
-        "publishesTo": [
-          "npm"
-        ],
+        "publishes": false,
+        "publishesTo": [],
         "releases": false
       },
       "stages": [],
@@ -2582,7 +2639,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 2
+          "files": 3
         },
         {
           "boundary": "xrpl-camp",
@@ -2592,6 +2649,15 @@
         {
           "boundary": "xrpl-lab",
           "depth": 0,
+          "files": 1
+        },
+        {
+          "boundary": ".github",
+          "depth": 1,
+          "enters": {
+            "file": ".github/verify-wrapper.js",
+            "from": "test/wrapper.test.js"
+          },
           "files": 1
         }
       ],
@@ -2648,9 +2714,15 @@
           "matched": true,
           "path": "test/launcher.test.js",
           "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/wrapper.test.js",
+          "runKind": "executes"
         }
       ],
-      "runsCount": 7,
+      "runsCount": 8,
       "secrets": [
         "GITHUB_TOKEN"
       ],
@@ -2680,7 +2752,7 @@
       "stages": [],
       "tests": [
         {
-          "files": 2,
+          "files": 3,
           "job": "build",
           "runner": "node --test",
           "step": "Verify (repo contract — unit + fuzz test suite)",
@@ -2826,132 +2898,6 @@
       "checksCount": 0,
       "commands": [],
       "elsewhere": [],
-      "file": "examples/sovereignty/package.json",
-      "kind": "command",
-      "landings": [],
-      "mentions": [],
-      "name": "sovereignty",
-      "permissions": [],
-      "pushes": false,
-      "reach": [
-        {
-          "boundary": "sovereignty",
-          "depth": 0,
-          "files": 1
-        }
-      ],
-      "readers": [],
-      "runs": [
-        {
-          "path": "examples/sovereignty/bin/sovereignty.js",
-          "runKind": "executes"
-        }
-      ],
-      "runsCount": 1,
-      "secrets": [],
-      "sends": {
-        "deploysPages": false,
-        "dispatchesTo": [],
-        "opensIssues": false,
-        "opensIssuesOnFailure": false,
-        "opensPullRequests": false,
-        "publishes": false,
-        "publishesTo": [],
-        "releases": false
-      },
-      "stages": [],
-      "triggers": [],
-      "uses": [],
-      "usesWorkflowToken": false
-    },
-    {
-      "checksCount": 0,
-      "commands": [],
-      "elsewhere": [],
-      "file": "examples/xrpl-camp/package.json",
-      "kind": "command",
-      "landings": [],
-      "mentions": [],
-      "name": "xrpl-camp",
-      "permissions": [],
-      "pushes": false,
-      "reach": [
-        {
-          "boundary": "xrpl-camp",
-          "depth": 0,
-          "files": 1
-        }
-      ],
-      "readers": [],
-      "runs": [
-        {
-          "path": "examples/xrpl-camp/bin/xrpl-camp.js",
-          "runKind": "executes"
-        }
-      ],
-      "runsCount": 1,
-      "secrets": [],
-      "sends": {
-        "deploysPages": false,
-        "dispatchesTo": [],
-        "opensIssues": false,
-        "opensIssuesOnFailure": false,
-        "opensPullRequests": false,
-        "publishes": false,
-        "publishesTo": [],
-        "releases": false
-      },
-      "stages": [],
-      "triggers": [],
-      "uses": [],
-      "usesWorkflowToken": false
-    },
-    {
-      "checksCount": 0,
-      "commands": [],
-      "elsewhere": [],
-      "file": "examples/xrpl-lab/package.json",
-      "kind": "command",
-      "landings": [],
-      "mentions": [],
-      "name": "xrpl-lab",
-      "permissions": [],
-      "pushes": false,
-      "reach": [
-        {
-          "boundary": "xrpl-lab",
-          "depth": 0,
-          "files": 1
-        }
-      ],
-      "readers": [],
-      "runs": [
-        {
-          "path": "examples/xrpl-lab/bin/xrpl-lab.js",
-          "runKind": "executes"
-        }
-      ],
-      "runsCount": 1,
-      "secrets": [],
-      "sends": {
-        "deploysPages": false,
-        "dispatchesTo": [],
-        "opensIssues": false,
-        "opensIssuesOnFailure": false,
-        "opensPullRequests": false,
-        "publishes": false,
-        "publishesTo": [],
-        "releases": false
-      },
-      "stages": [],
-      "triggers": [],
-      "uses": [],
-      "usesWorkflowToken": false
-    },
-    {
-      "checksCount": 0,
-      "commands": [],
-      "elsewhere": [],
       "entry": "src/index.js",
       "file": "package.json",
       "kind": "package",
@@ -3053,13 +2999,19 @@
       "from": "test",
       "fromTests": true,
       "kind": "file",
+      "to": ".github"
+    },
+    {
+      "from": "test",
+      "fromTests": true,
+      "kind": "file",
       "to": "src"
     }
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "4be849e83fe040f3a84fee7c42d499d2627b3fd6",
-    "tracked": 72
+    "commit": "8466d3b698da6823ec0a0d52544926b29f08d9fc",
+    "tracked": 74
   },
   "landings": [
     {
@@ -3070,6 +3022,39 @@
         }
       ],
       "target": "CHANGELOG.md",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": ".github/verify-wrapper.js",
+          "call": "literal",
+          "confidence": "ast"
+        }
+      ],
+      "target": "LICENSE",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": ".github/verify-wrapper.js",
+          "call": "literal",
+          "confidence": "ast"
+        }
+      ],
+      "target": "README.md",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": ".github/verify-wrapper.js",
+          "call": "literal",
+          "confidence": "ast"
+        }
+      ],
+      "target": "bin",
       "writers": []
     },
     {
@@ -3114,125 +3099,21 @@
     {
       "readers": [
         {
-          "by": ".github/workflows/publish-wrapper.yml",
-          "confidence": "config"
+          "by": ".github/verify-wrapper.js",
+          "call": "literal",
+          "confidence": "ast"
         }
       ],
-      "target": "examples/backpropagate/LICENSE",
+      "target": "examples",
       "writers": []
     },
     {
       "readers": [
         {
-          "by": ".github/workflows/publish-wrapper.yml",
-          "confidence": "config"
-        }
-      ],
-      "target": "examples/backpropagate/README.md",
-      "writers": []
-    },
-    {
-      "readers": [
-        {
-          "by": ".github/workflows/publish-wrapper.yml",
-          "confidence": "config"
-        }
-      ],
-      "target": "examples/backpropagate/package.json",
-      "writers": []
-    },
-    {
-      "readers": [
-        {
-          "by": ".github/workflows/publish-wrapper.yml",
-          "confidence": "config"
-        }
-      ],
-      "target": "examples/sovereignty/LICENSE",
-      "writers": []
-    },
-    {
-      "readers": [
-        {
-          "by": ".github/workflows/publish-wrapper.yml",
-          "confidence": "config"
-        }
-      ],
-      "target": "examples/sovereignty/README.md",
-      "writers": []
-    },
-    {
-      "readers": [
-        {
-          "by": ".github/workflows/publish-wrapper.yml",
-          "confidence": "config"
-        }
-      ],
-      "target": "examples/sovereignty/package.json",
-      "writers": []
-    },
-    {
-      "readers": [
-        {
-          "by": ".github/workflows/publish-wrapper.yml",
-          "confidence": "config"
-        }
-      ],
-      "target": "examples/xrpl-camp/LICENSE",
-      "writers": []
-    },
-    {
-      "readers": [
-        {
-          "by": ".github/workflows/publish-wrapper.yml",
-          "confidence": "config"
-        }
-      ],
-      "target": "examples/xrpl-camp/README.md",
-      "writers": []
-    },
-    {
-      "readers": [
-        {
-          "by": ".github/workflows/publish-wrapper.yml",
-          "confidence": "config"
-        }
-      ],
-      "target": "examples/xrpl-camp/package.json",
-      "writers": []
-    },
-    {
-      "readers": [
-        {
-          "by": ".github/workflows/publish-wrapper.yml",
-          "confidence": "config"
-        }
-      ],
-      "target": "examples/xrpl-lab/LICENSE",
-      "writers": []
-    },
-    {
-      "readers": [
-        {
-          "by": ".github/workflows/publish-wrapper.yml",
-          "confidence": "config"
-        }
-      ],
-      "target": "examples/xrpl-lab/README.md",
-      "writers": []
-    },
-    {
-      "readers": [
-        {
-          "by": ".github/workflows/publish-wrapper.yml",
-          "confidence": "config"
-        }
-      ],
-      "target": "examples/xrpl-lab/package.json",
-      "writers": []
-    },
-    {
-      "readers": [
+          "by": ".github/verify-wrapper.js",
+          "call": "literal",
+          "confidence": "ast"
+        },
         {
           "by": ".github/workflows/release.yml",
           "confidence": "config"
@@ -3303,7 +3184,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "1.2.0"
+      "version": "1.2.1"
     },
     {
       "name": "site",
@@ -3456,50 +3337,6 @@
   "packagesPublished": [
     {
       "doors": [
-        "Publish wrapper"
-      ],
-      "how": "named by the publish",
-      "manifest": "examples/backpropagate/package.json",
-      "name": "@mcptoolshop/backpropagate",
-      "purl": "pkg:npm/%40mcptoolshop/backpropagate",
-      "repository": "https://github.com/mcp-tool-shop-org/backpropagate",
-      "version": "1.0.5"
-    },
-    {
-      "doors": [
-        "Publish wrapper"
-      ],
-      "how": "named by the publish",
-      "manifest": "examples/sovereignty/package.json",
-      "name": "@mcptoolshop/sovereignty",
-      "purl": "pkg:npm/%40mcptoolshop/sovereignty",
-      "repository": "https://github.com/mcp-tool-shop-org/sovereignty",
-      "version": "2.2.1"
-    },
-    {
-      "doors": [
-        "Publish wrapper"
-      ],
-      "how": "named by the publish",
-      "manifest": "examples/xrpl-camp/package.json",
-      "name": "@mcptoolshop/xrpl-camp",
-      "purl": "pkg:npm/%40mcptoolshop/xrpl-camp",
-      "repository": "https://github.com/mcp-tool-shop-org/xrpl-camp",
-      "version": "1.3.2"
-    },
-    {
-      "doors": [
-        "Publish wrapper"
-      ],
-      "how": "named by the publish",
-      "manifest": "examples/xrpl-lab/package.json",
-      "name": "@mcptoolshop/xrpl-lab",
-      "purl": "pkg:npm/%40mcptoolshop/xrpl-lab",
-      "repository": "https://github.com/mcp-tool-shop-org/xrpl-lab",
-      "version": "1.6.0"
-    },
-    {
-      "doors": [
         "Release"
       ],
       "how": "named by the publish",
@@ -3507,11 +3344,11 @@
       "name": "@mcptoolshop/npm-launcher",
       "purl": "pkg:npm/%40mcptoolshop/npm-launcher",
       "repository": "https://github.com/mcp-tool-shop-org/npm-launcher",
-      "version": "1.2.0"
+      "version": "1.2.1"
     }
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 4,
+  "testFiles": 5,
   "unassigned": []
 }
