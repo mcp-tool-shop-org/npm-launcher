@@ -21,6 +21,11 @@ try {
     await page.setViewportSize({ width, height: 812 });
     await visit(root);
     const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    if (contentWidth > width) {
+      console.error(await page.evaluate(() => Array.from(document.querySelectorAll('body *'))
+        .filter(el => el.getBoundingClientRect().right > innerWidth && !el.closest('pre, table'))
+        .map(el => [el.tagName, el.className, el.getBoundingClientRect().right]).slice(0, 10)));
+    }
     assert.ok(contentWidth <= width, 'Page is ' + contentWidth + 'px at ' + width + 'px');
     if (width !== 375) continue;
     await page.keyboard.press('Tab');
