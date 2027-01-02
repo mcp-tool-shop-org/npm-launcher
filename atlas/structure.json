@@ -761,7 +761,7 @@
           "path": "examples/sovereignty/bin/sovereignty.js"
         },
         {
-          "hash": "07c619cc62d034441632bdcd670cb6afc072ea404245895d5b855e8ace8dc4c4",
+          "hash": "257c48d6e86364dc534b7c43fa5e27908e23b9b2642acbde42d27a44c3461493",
           "path": "examples/sovereignty/package.json"
         }
       ],
@@ -1566,8 +1566,8 @@
     },
     {
       "dynamicReads": 0,
-      "dynamicSpawns": 1,
-      "dynamicSpawnsInTests": 1,
+      "dynamicSpawns": 3,
+      "dynamicSpawnsInTests": 3,
       "dynamicWrites": 0,
       "entryPoints": [],
       "externals": 0,
@@ -1664,9 +1664,21 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "11694b0d8fc66d9d010df6cc4b2d1d46c3c598c96307bea9de2b514b68ed73f7",
+          "hash": "070eee74941dd55f7ee326900079cd553e2de60b20c182801cda684484b36da7",
+          "names": [
+            "site/astro.config.mjs",
+            "site/src/scrolling.ts"
+          ],
+          "path": "test/site-a11y.test.js",
+          "testFramework": "node --test"
+        },
+        {
+          "hash": "73a42d71209ea25cb326626682aa62b0181696d1649d1d2898c970afb416878c",
           "importsFiles": [
             ".github/verify-wrapper.js"
+          ],
+          "names": [
+            "bin/mcptoolshop-launch.js"
           ],
           "path": "test/wrapper.test.js",
           "testFramework": "node --test"
@@ -1732,7 +1744,7 @@
           "path": "examples/xrpl-camp/bin/xrpl-camp.js"
         },
         {
-          "hash": "a1e97bc2842146634b258cdd1125f3199873260dc911d3137819a7a192b10de9",
+          "hash": "88f6361b4ba11859f0a39a9f67d8a8d145d749e5478e7d7d7ff37ecb9ae76041",
           "path": "examples/xrpl-camp/package.json"
         }
       ],
@@ -1789,7 +1801,7 @@
           "path": "examples/xrpl-lab/bin/xrpl-lab.js"
         },
         {
-          "hash": "d06a07d90f4924eb58e3afa653280df4dd3fea1cd1af263bc10a1b06d233254c",
+          "hash": "6cd69072e4294177c216daabd700bc62c4e4754df7438e7054dc923a9d0c9b80",
           "path": "examples/xrpl-lab/package.json"
         }
       ],
@@ -2078,7 +2090,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 4
+          "files": 5
         },
         {
           "boundary": "xrpl-camp",
@@ -2203,11 +2215,17 @@
         {
           "job": "test",
           "matched": true,
+          "path": "test/site-a11y.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
           "path": "test/wrapper.test.js",
           "runKind": "executes"
         }
       ],
-      "runsCount": 13,
+      "runsCount": 14,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -2223,7 +2241,7 @@
       "tests": [
         {
           "coverage": true,
-          "files": 4,
+          "files": 5,
           "job": "test",
           "junit": true,
           "runner": "node --test",
@@ -2841,7 +2859,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 4
+          "files": 5
         },
         {
           "boundary": "xrpl-camp",
@@ -2926,11 +2944,17 @@
         {
           "job": "build",
           "matched": true,
+          "path": "test/site-a11y.test.js",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
           "path": "test/wrapper.test.js",
           "runKind": "executes"
         }
       ],
-      "runsCount": 9,
+      "runsCount": 10,
       "secrets": [
         "GITHUB_TOKEN"
       ],
@@ -2959,7 +2983,7 @@
       "stages": [],
       "tests": [
         {
-          "files": 4,
+          "files": 5,
           "job": "build",
           "runner": "node --test",
           "step": "Verify (repo contract — unit + fuzz test suite)",
@@ -3218,8 +3242,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "75c3f9f9afe45152c7cf0ef620eb7f2e71de5146",
-    "tracked": 78
+    "commit": "b7cda842dc68682bd788f334fdb70057c7d3df96",
+    "tracked": 79
   },
   "landings": [
     {
@@ -3288,6 +3312,12 @@
           "call": "literal",
           "confidence": "ast",
           "fromTests": true
+        },
+        {
+          "by": "test/wrapper.test.js",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
         }
       ],
       "target": "bin/mcptoolshop-launch.js",
@@ -3318,6 +3348,42 @@
     {
       "readers": [
         {
+          "by": "test/wrapper.test.js",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "examples/sovereignty/package.json",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "test/wrapper.test.js",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "examples/xrpl-camp/package.json",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "test/wrapper.test.js",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "examples/xrpl-lab/package.json",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": ".github/verify-wrapper.js",
           "call": "literal",
           "confidence": "ast"
@@ -3338,6 +3404,30 @@
     {
       "readers": [
         {
+          "by": "test/site-a11y.test.js",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "site/astro.config.mjs",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "test/site-a11y.test.js",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "site/src/HandbookHead.astro",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": "site/astro.config.mjs",
           "call": "content-collection",
           "confidence": "ast"
@@ -3352,9 +3442,51 @@
           "by": "site/astro.config.mjs",
           "call": "autogenerate",
           "confidence": "ast"
+        },
+        {
+          "by": "test/site-a11y.test.js",
+          "call": "readdirSync",
+          "confidence": "ast",
+          "fromTests": true
         }
       ],
       "target": "site/src/content/docs/handbook",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "test/site-a11y.test.js",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "site/src/content/docs/handbook/getting-started.md",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "test/site-a11y.test.js",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "site/src/scrolling.ts",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "test/site-a11y.test.js",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "site/src/styles/starlight-custom.css",
       "writers": []
     }
   ],
@@ -3565,6 +3697,6 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 6,
+  "testFiles": 7,
   "unassigned": []
 }

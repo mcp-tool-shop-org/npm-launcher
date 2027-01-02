@@ -1,19 +1,25 @@
 # npm-launcher: how it works
 
-Mapped at 2027-01-02 from commit 75c3f9f by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit b7cda84 by Atlas 1.28.0.
 
 ## What this is
 
-11 parts, mostly JavaScript (22 files), TypeScript (3), Astro (2), CSS (2) and shell (1). Work enters through 8 doors; the busiest is CI, which reaches 10 parts. It publishes a package to npm, chosen by the tag, and a package to npm, chosen at run time. It deploys a site to GitHub Pages. People run backpropagate and mcptoolshop-launch.
+11 parts, mostly JavaScript (23 files), TypeScript (3), Astro (2), CSS (2) and shell (1). Work enters through 8 doors; the busiest is CI, which reaches 10 parts. It publishes a package to npm, chosen by the tag, and a package to npm, chosen at run time. It deploys a site to GitHub Pages. People run backpropagate and mcptoolshop-launch.
 
-## What changed since 2027-01-02 (dcc57dc)
+## What changed since 2027-01-02 (75c3f9f)
 
-Nothing structural changed since 2027-01-02; 8 files changed content.
+- CI now also runs test/site-a11y.test.js.
+- Release now also runs test/site-a11y.test.js.
+- bin/mcptoolshop-launch.js is now also read by test/wrapper.test.js.
+- examples/sovereignty/package.json is now read by test/wrapper.test.js.
+- examples/xrpl-camp/package.json is now read by test/wrapper.test.js.
+- And 7 more new writers and readers of places.
+- 1 file added and 4 changed content, across 4 parts.
 
 ## What comes in
 
-1. **CI.** On a pull request to main; on a push to main touching 13 paths; or by hand. Runs bin/mcptoolshop-launch.js, site/check-site.mjs, site/astro.config.mjs and 7 more; checks bin/, eslint.config.mjs, examples/ and 13 more.
-2. **Release.** When a tag matching `v*` is pushed; or by hand. Runs test/download-and-lock.test.js, test/fuzz/, test/launcher.test.js and 1 more; checks bin/, eslint.config.mjs, examples/ and 13 more.
+1. **CI.** On a pull request to main; on a push to main touching 13 paths; or by hand. Runs bin/mcptoolshop-launch.js, site/check-site.mjs, site/astro.config.mjs and 8 more; checks bin/, eslint.config.mjs, examples/ and 14 more.
+2. **Release.** When a tag matching `v*` is pushed; or by hand. Runs test/download-and-lock.test.js, test/fuzz/, test/launcher.test.js and 2 more; checks bin/, eslint.config.mjs, examples/ and 14 more.
 3. **Deploy site to GitHub Pages.** On a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
 4. **Publish wrapper.** By hand. On main, it runs .github/verify-wrapper.js.
 5. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`53 8 * * 1`), Monday at 08:53 UTC; or by hand. Runs no file this map can see.
@@ -23,7 +29,7 @@ Nothing structural changed since 2027-01-02; 8 files changed content.
 
 ## What happens through CI
 
-1. The workflow runs bin/mcptoolshop-launch.js in bin, site/check-site.mjs, site/astro.config.mjs and site/src/ in the site, and 4 files in test; it checks bin/ in bin, eslint.config.mjs in the repository root, src/ in src, test/ in test and examples/ (5 parts).
+1. The workflow runs bin/mcptoolshop-launch.js in bin, site/check-site.mjs, site/astro.config.mjs and site/src/ in the site, and 5 files in test; it checks bin/ in bin, eslint.config.mjs in the repository root, src/ in src, test/ in test and examples/ (5 parts).
 2. That reaches .github (1 file).
 3. It uploads coverage to Codecov.
 
@@ -33,7 +39,7 @@ CI writes nothing this map can see.
 
 ## The other doors
 
-**Release** runs test/download-and-lock.test.js, test/fuzz/, test/launcher.test.js and 1 more, checks bin/, eslint.config.mjs, examples/ and 13 more, reaches .github, publishes a package to npm, chosen by the tag, creates a GitHub release, and uploads release-assets/* and files named at run time to the release.
+**Release** runs test/download-and-lock.test.js, test/fuzz/, test/launcher.test.js and 2 more, checks bin/, eslint.config.mjs, examples/ and 14 more, reaches .github, publishes a package to npm, chosen by the tag, creates a GitHub release, and uploads release-assets/* and files named at run time to the release.
 
 **Deploy site to GitHub Pages** runs site/astro.config.mjs and site/src/, and deploys the site.
 
@@ -102,7 +108,7 @@ Beside the path, src/index.js also calls src/log.js, src/platform.js, src/lock.j
 - 2 writes and 3 reads use paths built at run time and are not named here.
 - 4 writes and 8 reads go to a path their caller passes, not to this repository.
 - 3 writes and 5 reads go to the home directory (.local/ and backpropagate/) or a path their caller passes, not to this repository.
-- 3 commands are built at run time and not followed, 1 of them in tests.
+- 5 commands are built at run time and not followed, 3 of them in tests.
 - Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.

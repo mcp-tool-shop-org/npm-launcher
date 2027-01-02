@@ -16,7 +16,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "verify": "node -e \"require('./bin/xrpl-camp.js'); console.log('config OK')\" 2>&1 || true"
+    "verify": "node ./bin/xrpl-camp.js --print-cache-path"
   },
   "keywords": [
     "xrpl",

@@ -51,7 +51,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "bin",
-      "qualifyingSourceCommits": 1,
+      "qualifyingSourceCommits": 2,
       "rebaseline": null
     },
     {
@@ -134,7 +134,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 3,
+      "qualifyingSourceCommits": 4,
       "rebaseline": null
     },
     {
@@ -150,7 +150,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "test",
-      "qualifyingSourceCommits": 4,
+      "qualifyingSourceCommits": 5,
       "rebaseline": null
     },
     {
@@ -290,8 +290,8 @@
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 9,
-        "lines": 366,
+        "commits": 10,
+        "lines": 374,
         "path": "atlas/README.md"
       },
       {
@@ -300,23 +300,23 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 9,
-        "lines": 1528,
+        "commits": 10,
+        "lines": 1563,
         "path": "atlas/page.json"
       },
       {
-        "commits": 9,
-        "lines": 1365,
+        "commits": 10,
+        "lines": 1469,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 9,
-        "lines": 5924,
+        "commits": 10,
+        "lines": 5976,
         "path": "atlas/structure.json"
       },
       {
-        "commits": 2,
-        "lines": 44,
+        "commits": 3,
+        "lines": 61,
         "path": "bin/mcptoolshop-launch.js"
       },
       {
@@ -430,8 +430,8 @@
         "path": "src/github.js"
       },
       {
-        "commits": 4,
-        "lines": 59,
+        "commits": 5,
+        "lines": 61,
         "path": "src/index.js"
       },
       {
@@ -441,22 +441,27 @@
       },
       {
         "commits": 1,
-        "lines": 10,
-        "path": "src/run.js"
+        "lines": 13,
+        "path": "src/platform.js"
       },
       {
         "commits": 2,
-        "lines": 65,
+        "lines": 39,
+        "path": "src/run.js"
+      },
+      {
+        "commits": 3,
+        "lines": 85,
         "path": "src/verify.js"
       },
       {
-        "commits": 1,
-        "lines": 272,
+        "commits": 2,
+        "lines": 381,
         "path": "test/download-and-lock.test.js"
       },
       {
-        "commits": 1,
-        "lines": 336,
+        "commits": 2,
+        "lines": 384,
         "path": "test/fuzz/fuzz.property.test.js"
       },
       {
@@ -465,8 +470,8 @@
         "path": "test/fuzz/package.json"
       },
       {
-        "commits": 3,
-        "lines": 156,
+        "commits": 4,
+        "lines": 369,
         "path": "test/launcher.test.js"
       },
       {
@@ -480,9 +485,9 @@
     "level": "low",
     "reason": "fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions"
   },
-  "generatedAt": "2027-01-02T04:01:55.861Z",
+  "generatedAt": "2027-01-02T07:53:26.805Z",
   "generatedFrom": {
-    "commit": "75c3f9f9afe45152c7cf0ef620eb7f2e71de5146"
+    "commit": "b7cda842dc68682bd788f334fdb70057c7d3df96"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -496,48 +501,48 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 7,
-      "shared": 7,
+      "either": 8,
+      "shared": 8,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 7,
-      "shared": 7,
+      "either": 8,
+      "shared": 8,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 7,
-      "shared": 7,
+      "either": 8,
+      "shared": 8,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 7,
-      "shared": 7,
+      "either": 8,
+      "shared": 8,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 7,
-      "shared": 7,
+      "either": 8,
+      "shared": 8,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 7,
-      "shared": 7,
+      "either": 8,
+      "shared": 8,
       "strength": 1
     }
   ],
   "parameters": {
-    "appliedChangesetLimit": 20.75,
+    "appliedChangesetLimit": 21,
     "changeset": 50,
     "changesetFraction": 0.25,
     "cohesionDrop": 0.2,
@@ -546,16 +551,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "both",
-    "headDate": "2027-01-01T20:38:06-05:00",
-    "inScopeFiles": 83,
+    "headDate": "2027-01-01T23:09:02-05:00",
+    "inScopeFiles": 84,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 23,
+    "qualifyingCommits": 24,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-07-06T01:38:06.000Z",
+    "since": "2026-07-06T04:09:02.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
