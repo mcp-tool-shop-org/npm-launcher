@@ -3,13 +3,24 @@
 const crypto = require("crypto");
 const fs = require("fs");
 
+const HASH_CHUNK_BYTES = 64 * 1024;
+
 /**
- * Compute SHA256 hex digest of a file.
+ * Compute SHA256 hex digest of a file using bounded 64 KB reads so large
+ * release binaries never buffer the entire file in memory.
  */
 function sha256File(filePath) {
   const hash = crypto.createHash("sha256");
-  const data = fs.readFileSync(filePath);
-  hash.update(data);
+  const fd = fs.openSync(filePath, "r");
+  try {
+    const buf = Buffer.allocUnsafe(HASH_CHUNK_BYTES);
+    let bytesRead;
+    while ((bytesRead = fs.readSync(fd, buf, 0, buf.length, null)) > 0) {
+      hash.update(bytesRead === buf.length ? buf : buf.subarray(0, bytesRead));
+    }
+  } finally {
+    fs.closeSync(fd);
+  }
   return hash.digest("hex");
 }
 
@@ -45,14 +56,14 @@ function parseChecksumsTxt(buf) {
 }
 
 /**
- * Verify a file's SHA256 matches the expected hex digest.
- * Throws on invalid digest or mismatch.
+ * Verify a precomputed SHA256 hex digest matches the expected hex digest.
+ * Throws on invalid digest or mismatch without re-reading the file from disk.
  */
-function verifySha256(filePath, expectedHex) {
+function verifySha256Digest(filePath, actualHex, expectedHex) {
   if (typeof expectedHex !== "string" || !/^[a-fA-F0-9]{64}$/.test(expectedHex)) {
     throw new Error(`Invalid expected SHA256 digest for ${filePath}`);
   }
-  const actual = sha256File(filePath);
+  const actual = typeof actualHex === "string" ? actualHex.toLowerCase() : "";
   if (actual !== expectedHex.toLowerCase()) {
     throw new Error(
       `SHA256 mismatch for ${filePath}\n` +
@@ -62,4 +73,15 @@ function verifySha256(filePath, expectedHex) {
   }
 }
 
-module.exports = { sha256File, parseChecksumsTxt, verifySha256 };
+/**
+ * Verify a file's SHA256 matches the expected hex digest.
+ * Throws on invalid digest or mismatch.
+ */
+function verifySha256(filePath, expectedHex) {
+  if (typeof expectedHex !== "string" || !/^[a-fA-F0-9]{64}$/.test(expectedHex)) {
+    throw new Error(`Invalid expected SHA256 digest for ${filePath}`);
+  }
+  verifySha256Digest(filePath, sha256File(filePath), expectedHex);
+}
+
+module.exports = { sha256File, parseChecksumsTxt, verifySha256, verifySha256Digest };

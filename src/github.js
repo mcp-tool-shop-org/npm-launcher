@@ -1,8 +1,9 @@
 "use strict";
 
 const https = require("https");
+const crypto = require("crypto");
 const fs = require("fs");
-const { pipeline } = require("stream");
+const { pipeline, Transform } = require("stream");
 const { promisify } = require("util");
 const { assertSafeSegment } = require("./config");
 
@@ -83,9 +84,10 @@ function get(url, headers = {}, redirectsLeft = MAX_REDIRECTS) {
 
 /**
  * Download a URL to a local file, following HTTPS redirects.
- * Writes to a .tmp file first, then renames on success (atomic).
+ * Streams through a SHA256 hasher into a unique temp file and atomically
+ * renames on success, returning `{ sha256 }` without re-reading the file.
  */
-function downloadToFile(url, outPath, headers = {}, redirectsLeft = MAX_REDIRECTS) {
+function downloadToFile(url, outPath, headers = {}, redirectsLeft = MAX_REDIRECTS, timeoutMs = TIMEOUT_MS) {
   let safeUrl;
   try {
     safeUrl = resolveHttpsUrl(url);
@@ -93,11 +95,11 @@ function downloadToFile(url, outPath, headers = {}, redirectsLeft = MAX_REDIRECT
     return Promise.reject(err);
   }
 
-  const tmpPath = outPath + ".tmp";
+  const tmpPath = `${outPath}.${process.pid}.${crypto.randomBytes(4).toString("hex")}.tmp`;
   return new Promise((resolve, reject) => {
     const opts = {
       headers: { "User-Agent": UA, ...headers },
-      timeout: TIMEOUT_MS,
+      timeout: timeoutMs,
     };
     const req = https.get(safeUrl, opts, (res) => {
       let nextUrl;
@@ -110,7 +112,7 @@ function downloadToFile(url, outPath, headers = {}, redirectsLeft = MAX_REDIRECT
       }
       if (nextUrl) {
         res.resume();
-        downloadToFile(nextUrl, outPath, headers, redirectsLeft - 1)
+        downloadToFile(nextUrl, outPath, headers, redirectsLeft - 1, timeoutMs)
           .then(resolve)
           .catch(reject);
         return;
@@ -122,12 +124,19 @@ function downloadToFile(url, outPath, headers = {}, redirectsLeft = MAX_REDIRECT
         return;
       }
 
+      const hash = crypto.createHash("sha256");
+      const hasher = new Transform({
+        transform(chunk, _encoding, cb) {
+          hash.update(chunk);
+          cb(null, chunk);
+        },
+      });
       const file = fs.createWriteStream(tmpPath);
-      streamPipeline(res, file)
+      streamPipeline(res, hasher, file)
         .then(() => {
           // Atomic: rename .tmp to final path only after full write
           fs.renameSync(tmpPath, outPath);
-          resolve();
+          resolve({ sha256: hash.digest("hex") });
         })
         .catch((err) => {
           // Clean up partial download
@@ -138,7 +147,7 @@ function downloadToFile(url, outPath, headers = {}, redirectsLeft = MAX_REDIRECT
     req.on("timeout", () => {
       req.destroy();
       try { fs.unlinkSync(tmpPath); } catch {}
-      reject(new Error(`Download timed out after ${TIMEOUT_MS / 1000}s: ${safeUrl}`));
+      reject(new Error(`Download timed out after ${timeoutMs / 1000}s: ${safeUrl}`));
     });
     req.on("error", (err) => {
       try { fs.unlinkSync(tmpPath); } catch {}
