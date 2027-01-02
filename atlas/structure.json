@@ -198,10 +198,10 @@
           "failurePaths": [
             {
               "kind": "catch",
-              "line": 72
+              "line": 83
             }
           ],
-          "hash": "c5bcab079e24fc03e7ba2215c26bf7bb0d88dff25376bc28c161f4ebb7f7e136",
+          "hash": "cafc2890a3cf7d86af789fb936813c79c94d7603e1a8a7181bda3da05e79539f",
           "importsFiles": [
             "src/index.js"
           ],
@@ -1013,7 +1013,7 @@
               "line": 89
             }
           ],
-          "hash": "dde8b41ea797b2b738902ec5210fcd3a1468545679e482d771c041402affac29",
+          "hash": "bd69ae0aad7b2ecd688a3a572078d21a4b507a2c0eceb6c7e148dfcfcc1a6363",
           "importsFiles": [
             "src/cache.js",
             "src/config.js",
@@ -1476,24 +1476,25 @@
             {
               "in": "resolveTarget",
               "kind": "throw",
-              "line": 24
+              "line": 23
             }
           ],
-          "hash": "4ce7fc686278f2d33948bf4909e2ee19fab8d69092c10467a79fad734c25f4bc",
+          "hash": "bff6626084c35304dd6e2d8d6393da0ac3892b31fc4a096ebbf30d93f90b23ec",
           "path": "src/platform.js"
         },
         {
           "exports": [
+            "exitCodeFromResult",
             "runBinary"
           ],
           "failurePaths": [
             {
               "in": "runBinary",
               "kind": "throw",
-              "line": 17
+              "line": 36
             }
           ],
-          "hash": "311608d8e6e8d476981da73995a712357719e4300b5bc2183d38a244fff8337a",
+          "hash": "905259edae6c0e8f783e7286583b7fbee44a58640a60ada6206caeefb29abaa5",
           "path": "src/run.js"
         },
         {
@@ -1505,22 +1506,37 @@
           ],
           "failurePaths": [
             {
-              "in": "verifySha256Digest",
+              "in": "parseChecksumsTxt",
               "kind": "throw",
-              "line": 64
+              "line": 54
+            },
+            {
+              "in": "parseChecksumsTxt",
+              "kind": "throw",
+              "line": 58
+            },
+            {
+              "in": "parseChecksumsTxt",
+              "kind": "throw",
+              "line": 61
             },
             {
               "in": "verifySha256Digest",
               "kind": "throw",
-              "line": 68
+              "line": 74
+            },
+            {
+              "in": "verifySha256Digest",
+              "kind": "throw",
+              "line": 78
             },
             {
               "in": "verifySha256",
               "kind": "throw",
-              "line": 82
+              "line": 92
             }
           ],
-          "hash": "1ede5dcd50916d769400ab26ecf13fd5b0f01b132879b7e7ae6719dd771fa188",
+          "hash": "26437e07faee148080422ecb08605240af4c97e4629244a598ee5399f765b0d4",
           "path": "src/verify.js"
         }
       ],
@@ -1557,7 +1573,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "ad0ab52084dc936d87dacc4bec5f66ea427e88013f8112c5a60054fb673b4d42",
+          "hash": "f9185a4d3acc834174db857f3500e424e46de14ea9851691a2743b34ec3c5aed",
           "importOrder": [
             "src/github.js",
             "src/index.js",
@@ -1576,7 +1592,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "cbdd76ecb0c088222596350f4c4491d8c898df44344070bfa90e2860f33580f7",
+          "hash": "3ab892efb72c6cabdb8598eeec9c5846bd5362b831aaa0cc709c223ea89ea0c7",
           "importNames": [
             {
               "form": "import",
@@ -1624,17 +1640,21 @@
           "path": "test/fuzz/package.json"
         },
         {
-          "hash": "f6efab56d83c96bff7e68f47f317b64236690848b7ebb5e2df3e38a3be99a13f",
+          "hash": "2dbe5ebbaeff0e6d5f653b528c7f4cd5b42cbd23104d7e6e5e41d4dfe9f90202",
           "importOrder": [
             "src/verify.js",
             "src/platform.js",
             "src/cache.js",
-            "src/lock.js"
+            "src/lock.js",
+            "src/run.js",
+            "src/log.js"
           ],
           "importsFiles": [
             "src/cache.js",
             "src/lock.js",
+            "src/log.js",
             "src/platform.js",
+            "src/run.js",
             "src/verify.js"
           ],
           "path": "test/launcher.test.js",
@@ -3198,7 +3218,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "dcc57dcc28be689c323327e2bb7ce4e288e2b631",
+    "commit": "75c3f9f9afe45152c7cf0ef620eb7f2e71de5146",
     "tracked": 78
   },
   "landings": [
