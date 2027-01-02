@@ -20,7 +20,7 @@ const os = require("os");
 
 if (process.platform === "linux") {
   const TOOL = "backpropagate";
-  const VERSION = "1.0.4";
+  const VERSION = "1.0.5";
 
   // XDG-compliant install root
   const dataHome = process.env.XDG_DATA_HOME
@@ -197,8 +197,8 @@ process.env.MCPTOOLSHOP_LAUNCH_CONFIG = JSON.stringify({
   toolName: "backpropagate",
   owner: "mcp-tool-shop-org",
   repo: "backpropagate",
-  version: "1.0.4",
-  tag: "v1.0.4",
+  version: "1.0.5",
+  tag: "v1.0.5",
 });
 
 require("@mcptoolshop/npm-launcher/bin/mcptoolshop-launch.js");

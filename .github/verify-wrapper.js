@@ -36,7 +36,34 @@ function verifyWrapper(root, tool, version) {
   }
   const bin = "bin/" + tool + ".js";
   if (pkg.bin?.[tool] !== bin) throw new Error("Unexpected wrapper entry point");
-  file(bin);
+  const binPath = file(bin);
+  const binSrc = fs.readFileSync(binPath, "utf8");
+  const configVersionMatches = [...binSrc.matchAll(/\bversion\s*:\s*["']([^"']+)["']/g)];
+  const constVersionMatches = [...binSrc.matchAll(/\bconst\s+VERSION\s*=\s*["']([^"']+)["']/g)];
+  const declaredVersions = [
+    ...configVersionMatches.map((m) => m[1]),
+    ...constVersionMatches.map((m) => m[1]),
+  ];
+  if (declaredVersions.length === 0) {
+    throw new Error("Wrapper entry script does not declare a version");
+  }
+  for (const declared of declaredVersions) {
+    if (declared !== version) {
+      throw new Error(
+        `Wrapper entry script version mismatch: ${bin} declares ${declared}, expected ${version}`,
+      );
+    }
+  }
+  for (const tagMatch of binSrc.matchAll(/\btag\s*:\s*["']v([^"']+)["']/g)) {
+    if (tagMatch[1] !== version) {
+      throw new Error(
+        `Wrapper entry script tag mismatch: ${bin} declares v${tagMatch[1]}, expected v${version}`,
+      );
+    }
+  }
+  if (!pkg.dependencies?.["@mcptoolshop/npm-launcher"]) {
+    throw new Error("Wrapper package.json must depend on @mcptoolshop/npm-launcher");
+  }
   file("LICENSE");
   if (fs.statSync(file("README.md")).size < 200) throw new Error("Wrapper README is a stub");
   return "examples/" + tool;

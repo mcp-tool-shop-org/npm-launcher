@@ -6,7 +6,7 @@
   "license": "MIT",
   "engines": { "node": ">=20" },
   "dependencies": {
-    "@mcptoolshop/npm-launcher": "^1.0.0"
+    "@mcptoolshop/npm-launcher": "^1.2.0"
   },
   "bin": {
     "backpropagate": "bin/backpropagate.js"
