@@ -79,69 +79,53 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 1,
+      "added": 0,
       "assigned": 0,
-      "changed": 4,
+      "changed": 12,
       "moved": 0,
-      "parts": 4,
+      "parts": 7,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "CI now also runs test/site-a11y.test.js.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "test/site-a11y.test.js"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "Release now also runs test/site-a11y.test.js.",
-        "subjects": [
-          ".github/workflows/release.yml",
-          "test/site-a11y.test.js"
-        ]
-      },
-      {
         "kind": "landing",
-        "sentence": "bin/mcptoolshop-launch.js is now also read by test/wrapper.test.js.",
+        "sentence": "examples/backpropagate/ is now read by test/wrapper.test.js.",
         "subjects": [
-          "bin/mcptoolshop-launch.js",
+          "examples/backpropagate/",
           "test/wrapper.test.js"
         ]
       },
       {
         "kind": "landing",
-        "sentence": "examples/sovereignty/package.json is now read by test/wrapper.test.js.",
+        "sentence": "examples/sovereignty/ is now read by test/wrapper.test.js.",
         "subjects": [
-          "examples/sovereignty/package.json",
+          "examples/sovereignty/",
           "test/wrapper.test.js"
         ]
       },
       {
         "kind": "landing",
-        "sentence": "examples/xrpl-camp/package.json is now read by test/wrapper.test.js.",
+        "sentence": "examples/xrpl-camp/ is now read by test/wrapper.test.js.",
         "subjects": [
-          "examples/xrpl-camp/package.json",
+          "examples/xrpl-camp/",
           "test/wrapper.test.js"
         ]
       },
       {
         "kind": "landing",
-        "sentence": "And 7 more new writers and readers of places.",
+        "sentence": "And 1 more new writer or reader of a place.",
         "subjects": []
       },
       {
         "kind": "counts",
-        "sentence": "1 file added and 4 changed content, across 4 parts.",
+        "sentence": "12 files changed content, across 7 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "75c3f9f9afe45152c7cf0ef620eb7f2e71de5146",
-      "generatedAt": "2027-01-02T04:01:55.861Z"
+      "commit": "b7cda842dc68682bd788f334fdb70057c7d3df96",
+      "generatedAt": "2027-01-02T07:53:26.805Z"
     },
     "unchanged": false
   },
@@ -150,7 +134,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "b7cda842dc68682bd788f334fdb70057c7d3df96",
+  "commit": "f603202236fb38d1aab0316318cd29cabc02fd70",
   "defaultBranch": "main",
   "derived": "11 parts, mostly JavaScript (23 files), TypeScript (3), Astro (2), CSS (2) and shell (1). Work enters through 8 doors; the busiest is CI, which reaches 10 parts. It publishes a package to npm, chosen by the tag, and a package to npm, chosen at run time. It deploys a site to GitHub Pages. People run backpropagate and mcptoolshop-launch.",
   "doors": [
@@ -526,10 +510,10 @@
   ],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2027-01-02T07:53:26.805Z",
+  "generatedAt": "2027-01-02T18:59:26.634Z",
   "limits": [
     "2 writes and 3 reads use paths built at run time and are not named here.",
-    "4 writes and 8 reads go to a path their caller passes, not to this repository.",
+    "4 writes and 9 reads go to a path their caller passes, not to this repository.",
     "3 writes and 5 reads go to the home directory (.local/ and backpropagate/) or a path their caller passes, not to this repository.",
     "5 commands are built at run time and not followed, 3 of them in tests.",
     "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."

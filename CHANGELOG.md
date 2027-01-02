@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.2.2] - 2027-01-02
+
+### Security & Reliability
+- **Atomic Cache Publishing & Lock Reclaim Hardening (`src/cache.js`, `src/lock.js`, `src/github.js`):** Streamed SHA-256 verification during download, hardened lockfile timeout/reclaim semantics, and promoted verified executables into the launcher cache atomically ([#18](https://github.com/mcp-tool-shop-org/npm-launcher/pull/18), [#22](https://github.com/mcp-tool-shop-org/npm-launcher/pull/22)).
+- **Wrapper Dispatch & Bin Parity Enforcement (`.github/verify-wrapper.js`, `examples/*`, `test/wrapper.test.js`):** Validated wrapper metadata and semver inputs before `publish-wrapper.yml` reaches npm, removed error-swallowing `|| true` clauses from example wrapper `verify` scripts, and enforced `bin` entry version/tag parity across example wrappers ([#19](https://github.com/mcp-tool-shop-org/npm-launcher/pull/19), [#24](https://github.com/mcp-tool-shop-org/npm-launcher/pull/24), [#25](https://github.com/mcp-tool-shop-org/npm-launcher/pull/25)).
+- **Checksum Parser, Signal Exit & Staged Tarball Parity (`src/verify.js`, `bin/mcptoolshop-launch.js`, `.github/workflows/release.yml`):** Hardened `parseChecksumsTxt` line parsing, propagated POSIX signal termination codes accurately, exposed direct CLI cache-inspection flags, and published the exact staged `.tgz` archive verified during CI ([#21](https://github.com/mcp-tool-shop-org/npm-launcher/pull/21), [#23](https://github.com/mcp-tool-shop-org/npm-launcher/pull/23)).
+
+### Accessibility
+- **Docs Light-Mode Contrast & Mobile Navigation (`site/`):** Restored Starlight light-mode contrast tokens, keyboard navigation, and 320px mobile reflow across the documentation site ([#20](https://github.com/mcp-tool-shop-org/npm-launcher/pull/20), [#22](https://github.com/mcp-tool-shop-org/npm-launcher/pull/22), [#24](https://github.com/mcp-tool-shop-org/npm-launcher/pull/24)).
+
 ## [1.2.1] - 2026-12-08
 
 ### Security
