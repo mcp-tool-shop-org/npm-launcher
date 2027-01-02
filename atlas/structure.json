@@ -52,10 +52,30 @@
             {
               "in": "verifyWrapper",
               "kind": "throw",
-              "line": 41
+              "line": 48
+            },
+            {
+              "in": "verifyWrapper",
+              "kind": "throw",
+              "line": 52
+            },
+            {
+              "in": "verifyWrapper",
+              "kind": "throw",
+              "line": 59
+            },
+            {
+              "in": "verifyWrapper",
+              "kind": "throw",
+              "line": 65
+            },
+            {
+              "in": "verifyWrapper",
+              "kind": "throw",
+              "line": 68
             }
           ],
-          "hash": "82cbdd1ff86558d0bfc728b86f0571a652886390ba9bd19520333ed5d9cb5bce",
+          "hash": "f9e266baca3448485fb57c0f0b397ad432d4cc1c4df708cabe613bb96be4943d",
           "path": ".github/verify-wrapper.js",
           "sequences": []
         },
@@ -88,14 +108,14 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 3,
+          "reads": 4,
           "where": [
             "caller"
           ],
           "writes": 0
         }
       ],
-      "outsideReads": 3,
+      "outsideReads": 4,
       "role": "config",
       "testRunners": [
         "node --test"
@@ -129,7 +149,7 @@
               "line": 58
             }
           ],
-          "hash": "18ee47f63d7fffa098e649c28b1aa2fe04ef08b284b8768d2760c62212335402",
+          "hash": "e61515dddb5b59a970b35edf9a399474b63cfa83062907c838b5ca19ab1ccb75",
           "importNames": [
             {
               "form": "require",
@@ -153,11 +173,11 @@
           "path": "examples/backpropagate/bin/backpropagate.js"
         },
         {
-          "hash": "a4f682386ad6e82663c64590efb437c633ed8df9060bc1d1c9aed4c7319efec4",
+          "hash": "dee9e735ce5e8965709d8f24c0db93e7e1e9007c4984399148b54b419e043c7a",
           "path": "examples/backpropagate/package-lock.json"
         },
         {
-          "hash": "4c0963edb4fc2200a2d4c8bc24697da6bcecb957b6edce552a153240919cadf2",
+          "hash": "d4c07ef5ba31df8d4c2a7807edb802d77ef2453b10e201cdec496efd3dd0bc8d",
           "path": "examples/backpropagate/package.json"
         }
       ],
@@ -258,7 +278,7 @@
           "path": ".gitignore"
         },
         {
-          "hash": "87644b1fedfe44b827b998a10252954f585113c77d59494047199882bf1677bb",
+          "hash": "16159a659a81fd0384c9a72e23ab2ec9c8fb8042e31ecd2bd82e29125a47685e",
           "path": "CHANGELOG.md"
         },
         {
@@ -358,11 +378,11 @@
           "path": "eslint.config.mjs"
         },
         {
-          "hash": "8722d55b2e3ed47caed55d85bfe2de29de76779dcf1a0d00f461f0fed8062466",
+          "hash": "dfa3a762fb806dbe4d34bdb5fdfe81c839dc20461a15636eb741052c6400cdaa",
           "path": "package-lock.json"
         },
         {
-          "hash": "998a7f8ff674180b77c2347ac5584f80511b67824a3fa573f87fea026c1796c8",
+          "hash": "40b48e7bf60dea91ef2998c683c6edf343f5380627ae94b2adef72b15381cf9b",
           "path": "package.json"
         }
       ],
@@ -761,7 +781,7 @@
           "path": "examples/sovereignty/bin/sovereignty.js"
         },
         {
-          "hash": "257c48d6e86364dc534b7c43fa5e27908e23b9b2642acbde42d27a44c3461493",
+          "hash": "6b5a9be59fdc4ebb9831caffefce46d667879ab0f259842fc58e2c532441ab0d",
           "path": "examples/sovereignty/package.json"
         }
       ],
@@ -1673,7 +1693,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "73a42d71209ea25cb326626682aa62b0181696d1649d1d2898c970afb416878c",
+          "hash": "cff7e3a1325a56377dc5e06d38155edaf6a7081bc9fc4c1c039a47f60b2186f3",
           "importsFiles": [
             ".github/verify-wrapper.js"
           ],
@@ -1720,7 +1740,7 @@
           "path": "examples/xrpl-camp/README.md"
         },
         {
-          "hash": "6c3cd4b4c512b395944ebdf6ed6bda282b6f9152a89a399f8e3d3f48efccd4be",
+          "hash": "d202136e3c1ef2941a6929f7d0117aab0626a17eb8ef635d62936db6e5a0e91e",
           "importNames": [
             {
               "form": "require",
@@ -1744,7 +1764,7 @@
           "path": "examples/xrpl-camp/bin/xrpl-camp.js"
         },
         {
-          "hash": "88f6361b4ba11859f0a39a9f67d8a8d145d749e5478e7d7d7ff37ecb9ae76041",
+          "hash": "8f887c7a6aa5eda0c2ed7b2b020a125b71a441ab6a0935305b110c8da2d251c4",
           "path": "examples/xrpl-camp/package.json"
         }
       ],
@@ -1801,7 +1821,7 @@
           "path": "examples/xrpl-lab/bin/xrpl-lab.js"
         },
         {
-          "hash": "6cd69072e4294177c216daabd700bc62c4e4754df7438e7054dc923a9d0c9b80",
+          "hash": "659e615137701d7aa4cff1d903f11598f5f3f299dda62434b71d5425a62ba594",
           "path": "examples/xrpl-lab/package.json"
         }
       ],
@@ -3242,7 +3262,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "b7cda842dc68682bd788f334fdb70057c7d3df96",
+    "commit": "f603202236fb38d1aab0316318cd29cabc02fd70",
     "tracked": 79
   },
   "landings": [
@@ -3349,36 +3369,48 @@
       "readers": [
         {
           "by": "test/wrapper.test.js",
-          "call": "readFileSync",
+          "call": "literal",
           "confidence": "ast",
           "fromTests": true
         }
       ],
-      "target": "examples/sovereignty/package.json",
+      "target": "examples/backpropagate",
       "writers": []
     },
     {
       "readers": [
         {
           "by": "test/wrapper.test.js",
-          "call": "readFileSync",
+          "call": "literal",
           "confidence": "ast",
           "fromTests": true
         }
       ],
-      "target": "examples/xrpl-camp/package.json",
+      "target": "examples/sovereignty",
       "writers": []
     },
     {
       "readers": [
         {
           "by": "test/wrapper.test.js",
-          "call": "readFileSync",
+          "call": "literal",
           "confidence": "ast",
           "fromTests": true
         }
       ],
-      "target": "examples/xrpl-lab/package.json",
+      "target": "examples/xrpl-camp",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "test/wrapper.test.js",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "examples/xrpl-lab",
       "writers": []
     },
     {
@@ -3524,7 +3556,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "1.2.1"
+      "version": "1.2.2"
     },
     {
       "name": "site",
@@ -3548,8 +3580,8 @@
       "manifest": "examples/backpropagate/package.json",
       "name": "@mcptoolshop/npm-launcher",
       "purl": "pkg:npm/%40mcptoolshop/npm-launcher",
-      "range": "^1.0.0",
-      "version": "1.1.0",
+      "range": "^1.2.0",
+      "version": "1.2.1",
       "versionFrom": "examples/backpropagate/package-lock.json"
     },
     {
@@ -3558,7 +3590,7 @@
       "manifest": "examples/sovereignty/package.json",
       "name": "@mcptoolshop/npm-launcher",
       "purl": "pkg:npm/%40mcptoolshop/npm-launcher",
-      "range": "^1.0.0",
+      "range": "^1.2.0",
       "unknown": "package-lock.json does not install examples/sovereignty",
       "version": null
     },
@@ -3568,7 +3600,7 @@
       "manifest": "examples/xrpl-camp/package.json",
       "name": "@mcptoolshop/npm-launcher",
       "purl": "pkg:npm/%40mcptoolshop/npm-launcher",
-      "range": "^1.0.0",
+      "range": "^1.2.0",
       "unknown": "package-lock.json does not install examples/xrpl-camp",
       "version": null
     },
@@ -3578,7 +3610,7 @@
       "manifest": "examples/xrpl-lab/package.json",
       "name": "@mcptoolshop/npm-launcher",
       "purl": "pkg:npm/%40mcptoolshop/npm-launcher",
-      "range": "^1.0.0",
+      "range": "^1.2.0",
       "unknown": "package-lock.json does not install examples/xrpl-lab",
       "version": null
     },

@@ -1,20 +1,18 @@
 # npm-launcher: how it works
 
-Mapped at 2027-01-02 from commit b7cda84 by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit f603202 by Atlas 1.28.0.
 
 ## What this is
 
 11 parts, mostly JavaScript (23 files), TypeScript (3), Astro (2), CSS (2) and shell (1). Work enters through 8 doors; the busiest is CI, which reaches 10 parts. It publishes a package to npm, chosen by the tag, and a package to npm, chosen at run time. It deploys a site to GitHub Pages. People run backpropagate and mcptoolshop-launch.
 
-## What changed since 2027-01-02 (75c3f9f)
+## What changed since 2027-01-02 (b7cda84)
 
-- CI now also runs test/site-a11y.test.js.
-- Release now also runs test/site-a11y.test.js.
-- bin/mcptoolshop-launch.js is now also read by test/wrapper.test.js.
-- examples/sovereignty/package.json is now read by test/wrapper.test.js.
-- examples/xrpl-camp/package.json is now read by test/wrapper.test.js.
-- And 7 more new writers and readers of places.
-- 1 file added and 4 changed content, across 4 parts.
+- examples/backpropagate/ is now read by test/wrapper.test.js.
+- examples/sovereignty/ is now read by test/wrapper.test.js.
+- examples/xrpl-camp/ is now read by test/wrapper.test.js.
+- And 1 more new writer or reader of a place.
+- 12 files changed content, across 7 parts.
 
 ## What comes in
 
@@ -106,7 +104,7 @@ Beside the path, src/index.js also calls src/log.js, src/platform.js, src/lock.j
 ## What this map cannot see
 
 - 2 writes and 3 reads use paths built at run time and are not named here.
-- 4 writes and 8 reads go to a path their caller passes, not to this repository.
+- 4 writes and 9 reads go to a path their caller passes, not to this repository.
 - 3 writes and 5 reads go to the home directory (.local/ and backpropagate/) or a path their caller passes, not to this repository.
 - 5 commands are built at run time and not followed, 3 of them in tests.
 - Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.
