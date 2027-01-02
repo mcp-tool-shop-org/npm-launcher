@@ -6,7 +6,7 @@ const { resolveTarget } = require("./platform");
 const { defaultCacheDir, toolCacheRoot, toolCacheDir, ensureDir } = require("./cache");
 const { validateConfig, parseLaunchConfig } = require("./config");
 const { releaseAssetUrl, downloadToFile, get } = require("./github");
-const { parseChecksumsTxt, verifySha256 } = require("./verify");
+const { parseChecksumsTxt, verifySha256Digest } = require("./verify");
 const { runBinary } = require("./run");
 const { acquireLock } = require("./lock");
 const { setQuiet, info } = require("./log");
@@ -102,9 +102,9 @@ async function ensureBinary(rawConfig) {
     const staging = fs.mkdtempSync(path.join(cacheDir, ".download-"));
     try {
       const candidate = path.join(staging, asset);
-      await downloadToFile(assetUrl, candidate);
+      const { sha256 } = await downloadToFile(assetUrl, candidate);
       info("Verifying SHA256...");
-      verifySha256(candidate, expected);
+      verifySha256Digest(candidate, sha256, expected);
       if (process.platform !== "win32") {
         fs.chmodSync(candidate, 0o755);
       }
