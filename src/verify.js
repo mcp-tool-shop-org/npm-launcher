@@ -33,6 +33,8 @@ function isSafeAssetFileName(name) {
 /**
  * Parse a checksums.txt file (GNU coreutils format).
  * Each line: "<sha256>  <filename>" (or "<sha256> *<filename>" binary mode).
+ * Blank lines and `#` comments are ignored; malformed lines, unsafe filenames,
+ * and duplicate filenames are rejected.
  * Returns Map<filename, sha256hex>.
  */
 function parseChecksumsTxt(buf) {
@@ -42,14 +44,22 @@ function parseChecksumsTxt(buf) {
       ? buf
       : "";
   const map = new Map();
-  for (const line of text.split(/\r?\n/)) {
-    const trimmed = line.trim();
-    if (!trimmed) continue;
+  const lines = text.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const trimmed = lines[i].trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
     // two-space (text) or space+* (binary) is the GNU coreutils convention
     const m = trimmed.match(/^([a-fA-F0-9]{64})[ \t]+\*?(.+)$/);
-    if (!m) continue;
+    if (!m) {
+      throw new Error(`Malformed checksum line ${i + 1}: ${trimmed}`);
+    }
     const filename = m[2].trim();
-    if (!isSafeAssetFileName(filename)) continue;
+    if (!isSafeAssetFileName(filename)) {
+      throw new Error(`Unsafe asset filename on checksum line ${i + 1}: ${filename}`);
+    }
+    if (map.has(filename)) {
+      throw new Error(`Duplicate checksum entry for asset: ${filename}`);
+    }
     map.set(filename, m[1].toLowerCase());
   }
   return map;

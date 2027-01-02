@@ -41,8 +41,8 @@ OPTIONS:
   --version, -V          Print the launcher's version and exit (run on its own)
   --help, -h             Show this help and exit (run on its own)
   --launcher-version     Print the launcher's version, also via a wrapper
-  --print-cache-path     Show cache directory for configured tool
-  --clear-cache          Remove cached binaries for configured tool
+  --print-cache-path     Show cache directory (for configured tool, or root cache dir)
+  --clear-cache          Remove cached binaries (for configured tool, or root cache dir)
 
 CONFIG (via MCPTOOLSHOP_LAUNCH_CONFIG env var):
   toolName  (required)   Binary base name, e.g. "sovereignty"
@@ -58,7 +58,18 @@ DOCS: ${pkg.homepage || "https://github.com/mcp-tool-shop-org/npm-launcher"}`);
 
 // Wrappers pass config as JSON via environment variable.
 const raw = process.env.MCPTOOLSHOP_LAUNCH_CONFIG;
+const arg1 = process.argv[2];
+
+// Direct cache-management flags work without config (targeting root cache dir).
 if (!raw) {
+  if (arg1 === "--print-cache-path") {
+    printCachePath();
+    process.exit(0);
+  }
+  if (arg1 === "--clear-cache") {
+    clearCache();
+    process.exit(0);
+  }
   process.stderr.write(
     "Error: MCPTOOLSHOP_LAUNCH_CONFIG is not set.\n" +
     "This binary is meant to be called by an @mcptoolshop wrapper package.\n"
@@ -75,8 +86,6 @@ try {
 }
 
 // Launcher-level commands (intercepted before binary launch)
-const arg1 = process.argv[2];
-
 if (arg1 === "--print-cache-path") {
   printCachePath(config);
   process.exit(0);

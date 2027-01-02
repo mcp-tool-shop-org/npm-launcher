@@ -40,7 +40,7 @@ function checksumsAssetName(version) {
  */
 async function ensureBinary(rawConfig) {
   const config = validateConfig(rawConfig);
-  if (config.quiet) setQuiet(true);
+  setQuiet(config.quiet);
 
   const target = resolveTarget();
   const tag = config.tag;

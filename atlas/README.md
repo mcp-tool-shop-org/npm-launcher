@@ -1,16 +1,14 @@
 # npm-launcher: how it works
 
-Mapped at 2027-01-02 from commit dcc57dc by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit 75c3f9f by Atlas 1.28.0.
 
 ## What this is
 
 11 parts, mostly JavaScript (22 files), TypeScript (3), Astro (2), CSS (2) and shell (1). Work enters through 8 doors; the busiest is CI, which reaches 10 parts. It publishes a package to npm, chosen by the tag, and a package to npm, chosen at run time. It deploys a site to GitHub Pages. People run backpropagate and mcptoolshop-launch.
 
-## What changed since 2027-01-01 (8466d3b)
+## What changed since 2027-01-02 (dcc57dc)
 
-- CI now also runs site/check-site.mjs and test/download-and-lock.test.js.
-- Release now also runs test/download-and-lock.test.js.
-- 4 files added and 13 changed content, across 4 parts.
+Nothing structural changed since 2027-01-02; 8 files changed content.
 
 ## What comes in
 

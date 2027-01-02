@@ -199,11 +199,13 @@ test("ensureBinary covers cache-miss download, checksum mismatch cleanup, missin
         mode = "missing-asset";
         await assert.rejects(() => ensureBinary(cfg), /No checksum found for asset/);
 
-        // 3. SHA256 mismatch leaves cache clean (never installs unverified binary)
+        // 3. SHA256 mismatch leaves cache clean (never installs unverified binary or temp files)
         mode = "bad-sha";
         await assert.rejects(() => ensureBinary(cfg), /SHA256 mismatch/);
-        const expectedBinPath = path.join(tmpCache, "mcptoolshop", "demo", version, expectedAsset);
+        const cacheDir = path.join(tmpCache, "mcptoolshop", "demo", version);
+        const expectedBinPath = path.join(cacheDir, expectedAsset);
         assert.equal(fs.existsSync(expectedBinPath), false);
+        assert.deepEqual(fs.readdirSync(cacheDir), []);
 
         // 4. Successful cache-miss download + inline verification
         mode = "ok";
@@ -211,6 +213,7 @@ test("ensureBinary covers cache-miss download, checksum mismatch cleanup, missin
         assert.equal(binPath, expectedBinPath);
         assert.equal(fs.existsSync(binPath), true);
         assert.equal(sha256File(binPath), goodSha);
+        assert.deepEqual(fs.readdirSync(cacheDir), [expectedAsset]);
 
         // 5. Subsequent call hits cache with zero HTTP requests
         const beforeHit = requestCount;
@@ -268,5 +271,107 @@ test("acquireLock enforces maxWaitMs > staleMs, dead-PID reclaim, stale break, t
     assert.equal(fs.existsSync(lockPath), false);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("ensureBinary handles concurrent downloads atomically, rejects malformed/duplicate checksums, and logs when non-quiet", async () => {
+  const tmpCache = fs.mkdtempSync(path.join(os.tmpdir(), "launcher-concurrent-"));
+  const cacheEnvKey = process.platform === "win32" ? "LOCALAPPDATA" : "XDG_CACHE_HOME";
+  const origCacheEnv = process.env[cacheEnvKey];
+  const prevQuietEnv = process.env.MCPTOOLSHOP_LAUNCHER_QUIET;
+  process.env[cacheEnvKey] = tmpCache;
+  delete process.env.MCPTOOLSHOP_LAUNCHER_QUIET;
+
+  const target = resolveTarget();
+  const binaryBody = Buffer.from(
+    process.platform === "win32" ? "@echo off\necho concurrent\n" : "#!/bin/sh\necho concurrent\n",
+  );
+  const goodSha = crypto.createHash("sha256").update(binaryBody).digest("hex");
+  const version = "3.4.5";
+  const expectedAsset = assetName("conc", version, target);
+
+  let mode = "ok";
+  let binaryDownloads = 0;
+
+  try {
+    await withLocalHttpsBridge(
+      (req, res) => {
+        if (req.url.endsWith(`/checksums-${version}.txt`)) {
+          res.writeHead(200);
+          if (mode === "malformed") {
+            res.end(`not-a-valid-line\n${goodSha}  ${expectedAsset}\n`);
+          } else if (mode === "duplicate") {
+            res.end(`${goodSha}  ${expectedAsset}\n${"f".repeat(64)}  ${expectedAsset}\n`);
+          } else {
+            res.end(`${goodSha}  ${expectedAsset}\n`);
+          }
+          return;
+        }
+        if (req.url.endsWith(`/${expectedAsset}`)) {
+          binaryDownloads++;
+          setTimeout(() => {
+            res.writeHead(200);
+            res.end(binaryBody);
+          }, 80);
+          return;
+        }
+        res.writeHead(404);
+        res.end();
+      },
+      async () => {
+        const cfg = {
+          toolName: "conc",
+          owner: "mcp-tool-shop-org",
+          repo: "conc",
+          version,
+          quiet: false,
+        };
+        const cacheDir = path.join(tmpCache, "mcptoolshop", "conc", version);
+
+        // 1. Malformed checksums.txt fails before downloading binary
+        mode = "malformed";
+        await assert.rejects(() => ensureBinary({ ...cfg, quiet: true }), /Malformed checksum line/);
+        assert.equal(binaryDownloads, 0);
+        assert.deepEqual(fs.readdirSync(cacheDir), []);
+
+        // 2. Duplicate filename in checksums.txt fails before downloading binary
+        mode = "duplicate";
+        await assert.rejects(() => ensureBinary({ ...cfg, quiet: true }), /Duplicate checksum entry/);
+        assert.equal(binaryDownloads, 0);
+        assert.deepEqual(fs.readdirSync(cacheDir), []);
+
+        // 3. Concurrent non-quiet ensureBinary calls share a single download via lock + atomic staging
+        mode = "ok";
+        const stderrLines = [];
+        const origWrite = process.stderr.write;
+        process.stderr.write = (chunk) => {
+          stderrLines.push(String(chunk));
+          return true;
+        };
+        let paths;
+        try {
+          paths = await Promise.all([ensureBinary(cfg), ensureBinary(cfg)]);
+        } finally {
+          process.stderr.write = origWrite;
+        }
+
+        assert.equal(paths[0], paths[1]);
+        assert.equal(binaryDownloads, 1);
+        assert.equal(sha256File(paths[0]), goodSha);
+        assert.deepEqual(fs.readdirSync(cacheDir), [expectedAsset]);
+
+        const combinedLog = stderrLines.join("");
+        assert.match(combinedLog, /Fetching checksums/);
+        assert.match(combinedLog, /Downloading/);
+        assert.match(combinedLog, /Verifying SHA256/);
+        assert.match(combinedLog, /Ready\./);
+      },
+    );
+  } finally {
+    if (origCacheEnv === undefined) delete process.env[cacheEnvKey];
+    else process.env[cacheEnvKey] = origCacheEnv;
+    if (prevQuietEnv === undefined) delete process.env.MCPTOOLSHOP_LAUNCHER_QUIET;
+    else process.env.MCPTOOLSHOP_LAUNCHER_QUIET = prevQuietEnv;
+    fs.rmSync(tmpCache, { recursive: true, force: true });
   }
 });

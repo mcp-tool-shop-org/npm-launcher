@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const os = require("os");
 const crypto = require("crypto");
-const { execFileSync } = require("child_process");
+const { execFileSync, spawnSync } = require("child_process");
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 
@@ -13,6 +13,8 @@ const { parseChecksumsTxt, verifySha256, sha256File } = require("../src/verify")
 const { resolveTarget, SUPPORTED } = require("../src/platform");
 const { toolCacheDir, ensureDir, defaultCacheDir } = require("../src/cache");
 const { acquireLock } = require("../src/lock");
+const { runBinary, exitCodeFromResult } = require("../src/run");
+const { setQuiet, isQuiet, info, error: logError } = require("../src/log");
 
 const CLI_PATH = path.join(__dirname, "..", "bin", "mcptoolshop-launch.js");
 const pkg = require("../package.json");
@@ -65,10 +67,47 @@ test("parseChecksumsTxt parses GNU coreutils format", () => {
   assert.equal(map.get("other-file.exe"), hash2);
 });
 
-test("parseChecksumsTxt ignores blank lines and non-matching lines", () => {
-  const input = Buffer.from("\n\n# comment\nnotahash  file\n\n");
+test("parseChecksumsTxt ignores blank lines and comment lines", () => {
+  const hash1 = "a".repeat(64);
+  const input = Buffer.from(`\n  \n# checksums header\n   # indented comment\n${hash1}  ok-file\n\n`);
   const map = parseChecksumsTxt(input);
-  assert.equal(map.size, 0);
+  assert.equal(map.size, 1);
+  assert.equal(map.get("ok-file"), hash1);
+});
+
+test("parseChecksumsTxt rejects malformed non-empty non-comment lines", () => {
+  assert.throws(
+    () => parseChecksumsTxt(Buffer.from("notahash  file\n")),
+    /Malformed checksum line 1/,
+  );
+  const hash1 = "a".repeat(64);
+  assert.throws(
+    () => parseChecksumsTxt(`${hash1}  valid-file\ngarbage-line\n`),
+    /Malformed checksum line 2/,
+  );
+});
+
+test("parseChecksumsTxt rejects unsafe asset filenames", () => {
+  const hash1 = "a".repeat(64);
+  for (const badName of ["../escape", "sub/file", "sub\\file", "."]) {
+    assert.throws(
+      () => parseChecksumsTxt(`${hash1}  ${badName}\n`),
+      /Unsafe asset filename on checksum line 1/,
+    );
+  }
+});
+
+test("parseChecksumsTxt rejects duplicate filenames", () => {
+  const hash1 = "a".repeat(64);
+  const hash2 = "b".repeat(64);
+  assert.throws(
+    () => parseChecksumsTxt(`${hash1}  same-bin\n${hash2}  same-bin\n`),
+    /Duplicate checksum entry for asset: same-bin/,
+  );
+  assert.throws(
+    () => parseChecksumsTxt(`${hash1}  same-bin\n${hash1} *same-bin\n`),
+    /Duplicate checksum entry for asset: same-bin/,
+  );
 });
 
 test("verifySha256 passes on matching hash", () => {
@@ -114,6 +153,172 @@ test("resolveTarget returns a valid target for current platform", () => {
 
 test("SUPPORTED contains exactly 4 platform entries", () => {
   assert.equal(Object.keys(SUPPORTED).length, 4);
+});
+
+test("resolveTarget returns expected metadata for all supported platforms", () => {
+  assert.deepEqual(resolveTarget("linux", "x64"), { os: "linux", arch: "x64", ext: "" });
+  assert.deepEqual(resolveTarget("darwin", "arm64"), { os: "darwin", arch: "arm64", ext: "" });
+  assert.deepEqual(resolveTarget("darwin", "x64"), { os: "darwin", arch: "x64", ext: "" });
+  assert.deepEqual(resolveTarget("win32", "x64"), { os: "win", arch: "x64", ext: ".exe" });
+});
+
+test("resolveTarget throws with accurate hints for unsupported platforms", () => {
+  assert.throws(
+    () => resolveTarget("linux", "arm64"),
+    (err) => {
+      assert.match(err.message, /Unsupported platform: linux\/arm64/);
+      assert.match(err.message, /QEMU\/box64/);
+      return true;
+    },
+  );
+  assert.throws(
+    () => resolveTarget("win32", "arm64"),
+    (err) => {
+      assert.match(err.message, /Unsupported platform: win32\/arm64/);
+      assert.match(err.message, /x64 emulation/);
+      return true;
+    },
+  );
+  assert.throws(
+    () => resolveTarget("darwin", "ia32"),
+    (err) => {
+      assert.match(err.message, /Unsupported platform: darwin\/ia32/);
+      assert.ok(!err.message.includes("Apple Silicon"));
+      assert.ok(!err.message.includes("Rosetta"));
+      return true;
+    },
+  );
+  assert.throws(
+    () => resolveTarget("freebsd", "x64"),
+    (err) => {
+      assert.match(err.message, /Unsupported platform: freebsd\/x64/);
+      assert.ok(!err.message.includes("Hint:"));
+      return true;
+    },
+  );
+});
+
+// -- Unit tests for run.js --
+
+test("exitCodeFromResult preserves numeric status and POSIX signal exit codes", () => {
+  assert.equal(exitCodeFromResult({ status: 0, signal: null }), 0);
+  assert.equal(exitCodeFromResult({ status: 42, signal: null }), 42);
+  assert.equal(
+    exitCodeFromResult({ status: null, signal: "SIGINT" }),
+    128 + os.constants.signals.SIGINT,
+  );
+  assert.equal(
+    exitCodeFromResult({ status: null, signal: "SIGTERM" }),
+    128 + os.constants.signals.SIGTERM,
+  );
+  assert.equal(
+    exitCodeFromResult({ status: null, signal: "SIGKILL" }),
+    128 + os.constants.signals.SIGKILL,
+  );
+  assert.equal(exitCodeFromResult({ status: null, signal: "SIG_NONEXISTENT" }), 1);
+  assert.equal(exitCodeFromResult({ status: null, signal: null }), 1);
+});
+
+test("runBinary forwards exit code, argv0, spawn errors, and signal exits", () => {
+  assert.equal(runBinary(process.execPath, ["-e", "process.exit(0)"]), 0);
+  assert.equal(runBinary(process.execPath, ["-e", "process.exit(7)"]), 7);
+
+  let seenOptions = null;
+  const fakeSigCode = runBinary("fake-bin", ["--flag"], {
+    argv0: "mytool",
+    spawn: (_cmd, _args, opts) => {
+      seenOptions = opts;
+      return { status: null, signal: "SIGTERM", error: undefined };
+    },
+  });
+  assert.equal(seenOptions.argv0, "mytool");
+  assert.equal(seenOptions.stdio, "inherit");
+  assert.equal(fakeSigCode, 128 + os.constants.signals.SIGTERM);
+
+  const boom = new Error("ENOENT");
+  assert.throws(
+    () => runBinary("missing-bin", [], { spawn: () => ({ error: boom }) }),
+    /ENOENT/,
+  );
+
+  if (process.platform !== "win32") {
+    const realSigCode = runBinary(process.execPath, [
+      "-e",
+      "process.kill(process.pid, 'SIGTERM')",
+    ]);
+    assert.equal(realSigCode, 128 + os.constants.signals.SIGTERM);
+  }
+});
+
+// -- Unit tests for log.js --
+
+test("log info and error respect quiet mode and MCPTOOLSHOP_LAUNCHER_QUIET", () => {
+  const prevQuietEnv = process.env.MCPTOOLSHOP_LAUNCHER_QUIET;
+  const origWrite = process.stderr.write;
+  const captured = [];
+  process.stderr.write = (chunk) => {
+    captured.push(String(chunk));
+    return true;
+  };
+  try {
+    delete process.env.MCPTOOLSHOP_LAUNCHER_QUIET;
+    setQuiet(false);
+    assert.equal(isQuiet(), false);
+    info("visible progress");
+    assert.deepEqual(captured, ["visible progress\n"]);
+
+    setQuiet(true);
+    assert.equal(isQuiet(), true);
+    info("suppressed by flag");
+    assert.deepEqual(captured, ["visible progress\n"]);
+
+    logError("always visible error");
+    assert.deepEqual(captured, ["visible progress\n", "always visible error\n"]);
+
+    setQuiet(false);
+    process.env.MCPTOOLSHOP_LAUNCHER_QUIET = "1";
+    assert.equal(isQuiet(), true);
+    info("suppressed by env");
+    assert.deepEqual(captured, ["visible progress\n", "always visible error\n"]);
+  } finally {
+    process.stderr.write = origWrite;
+    setQuiet(false);
+    if (prevQuietEnv === undefined) delete process.env.MCPTOOLSHOP_LAUNCHER_QUIET;
+    else process.env.MCPTOOLSHOP_LAUNCHER_QUIET = prevQuietEnv;
+  }
+});
+
+// -- Direct CLI cache flags without MCPTOOLSHOP_LAUNCH_CONFIG --
+
+test("direct CLI --print-cache-path and --clear-cache work without config", (t) => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "launcher-direct-cache-"));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+
+  const env = { ...process.env, LOCALAPPDATA: tmp, XDG_CACHE_HOME: tmp };
+  delete env.MCPTOOLSHOP_LAUNCH_CONFIG;
+
+  const expectedRoot = path.join(tmp, "mcptoolshop");
+  const printed = execFileSync(process.execPath, [CLI_PATH, "--print-cache-path"], {
+    env,
+    encoding: "utf8",
+  });
+  assert.equal(printed.trim(), expectedRoot);
+
+  // Seed cache directory and verify --clear-cache removes it without config
+  fs.mkdirSync(path.join(expectedRoot, "demo", "1.0.0"), { recursive: true });
+  assert.equal(fs.existsSync(expectedRoot), true);
+  const cleared = spawnSync(process.execPath, [CLI_PATH, "--clear-cache"], {
+    env,
+    encoding: "utf8",
+  });
+  assert.equal(cleared.status, 0, `${cleared.stdout}${cleared.stderr}`);
+  assert.match(`${cleared.stdout}${cleared.stderr}`, /Cleared:/);
+  assert.equal(fs.existsSync(expectedRoot), false);
+
+  // Invoking directly with no flags and no config still exits 2
+  const missing = runVia(env, []);
+  assert.equal(missing.code, 2);
+  assert.match(missing.out, /MCPTOOLSHOP_LAUNCH_CONFIG is not set/);
 });
 
 // -- Unit tests for cache.js --

@@ -156,15 +156,35 @@ test("fuzz: valid configs confine cache paths inside defaultCacheDir and build s
   );
 });
 
-test("fuzz: parseChecksumsTxt never crashes, filters traversal names, and normalizes hashes", () => {
+test("fuzz: parseChecksumsTxt rejects malformed/duplicate entries, filters traversal names, and normalizes hashes", () => {
   fc.assert(
     fc.property(fc.string({ maxLength: 400 }), (text) => {
-      const fromBuf = parseChecksumsTxt(Buffer.from(text, "utf8"));
-      const fromStr = parseChecksumsTxt(text);
-      assert.deepEqual([...fromBuf.entries()], [...fromStr.entries()]);
-      for (const [name, digest] of fromBuf.entries()) {
-        assert.ok(!name.includes("/") && !name.includes("\\") && !name.includes(".."));
-        assert.match(digest, /^[0-9a-f]{64}$/);
+      let fromBuf = null;
+      let bufErr = null;
+      try {
+        fromBuf = parseChecksumsTxt(Buffer.from(text, "utf8"));
+      } catch (err) {
+        bufErr = err;
+      }
+
+      let fromStr = null;
+      let strErr = null;
+      try {
+        fromStr = parseChecksumsTxt(text);
+      } catch (err) {
+        strErr = err;
+      }
+
+      if (bufErr || strErr) {
+        assert.ok(bufErr instanceof Error);
+        assert.ok(strErr instanceof Error);
+        assert.equal(bufErr.message, strErr.message);
+      } else {
+        assert.deepEqual([...fromBuf.entries()], [...fromStr.entries()]);
+        for (const [name, digest] of fromBuf.entries()) {
+          assert.ok(!name.includes("/") && !name.includes("\\") && !name.includes(".."));
+          assert.match(digest, /^[0-9a-f]{64}$/);
+        }
       }
     }),
     { numRuns: 250 },
@@ -176,7 +196,11 @@ test("fuzz: parseChecksumsTxt never crashes, filters traversal names, and normal
 
   fc.assert(
     fc.property(
-      fc.array(fc.tuple(hex64Arb, safeNameArb, fc.boolean()), { minLength: 1, maxLength: 10 }),
+      fc.uniqueArray(fc.tuple(hex64Arb, safeNameArb, fc.boolean()), {
+        minLength: 1,
+        maxLength: 10,
+        selector: ([, name]) => name,
+      }),
       (entries) => {
         const lines = entries.map(([h, n, bin]) => `${h} ${bin ? "*" : " "}${n}`);
         const lf = parseChecksumsTxt(Buffer.from(lines.join("\n"), "utf8"));
@@ -189,6 +213,14 @@ test("fuzz: parseChecksumsTxt never crashes, filters traversal names, and normal
       },
     ),
     { numRuns: 150 },
+  );
+
+  fc.assert(
+    fc.property(hex64Arb, hex64Arb, safeNameArb, (h1, h2, name) => {
+      const dup = `${h1}  ${name}\n${h2}  ${name}\n`;
+      assert.throws(() => parseChecksumsTxt(dup), /Duplicate checksum entry/);
+    }),
+    { numRuns: 80 },
   );
 });
 
