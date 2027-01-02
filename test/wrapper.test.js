@@ -123,9 +123,15 @@ test("06d5a6fb: all example wrappers pass verifyWrapper, align launcher range, a
   fs.writeFileSync(path.join(exDir, "README.md"), "# Demo\n" + "x".repeat(220));
   fs.writeFileSync(
     path.join(exDir, "bin", "demo-cli.js"),
-    'process.env.MCPTOOLSHOP_LAUNCH_CONFIG = JSON.stringify({ version: "1.9.9", tag: "v1.9.9" });\n',
+    'console.log("no version here");\n',
   );
   const realTmp = fs.realpathSync(tmp);
+  assert.throws(() => verifyWrapper(realTmp, "demo-cli", "2.0.0"), /does not declare a version/);
+
+  fs.writeFileSync(
+    path.join(exDir, "bin", "demo-cli.js"),
+    'process.env.MCPTOOLSHOP_LAUNCH_CONFIG = JSON.stringify({ version: "1.9.9", tag: "v1.9.9" });\n',
+  );
   assert.throws(() => verifyWrapper(realTmp, "demo-cli", "2.0.0"), /entry script version mismatch/);
 
   fs.writeFileSync(
@@ -136,7 +142,21 @@ test("06d5a6fb: all example wrappers pass verifyWrapper, align launcher range, a
 
   fs.writeFileSync(
     path.join(exDir, "bin", "demo-cli.js"),
-    'process.env.MCPTOOLSHOP_LAUNCH_CONFIG = JSON.stringify({ version: "2.0.0", tag: "v2.0.0" });\n',
+    'const VERSION = "2.0.0";\nprocess.env.MCPTOOLSHOP_LAUNCH_CONFIG = JSON.stringify({ version: VERSION, tag: "v2.0.0" });\n',
   );
   assert.equal(verifyWrapper(realTmp, "demo-cli", "2.0.0"), "examples/demo-cli");
+
+  fs.writeFileSync(
+    path.join(exDir, "package.json"),
+    JSON.stringify({
+      name: "@mcptoolshop/demo-cli",
+      version: "2.0.0",
+      bin: { "demo-cli": "bin/demo-cli.js" },
+      dependencies: {},
+    }),
+  );
+  assert.throws(
+    () => verifyWrapper(realTmp, "demo-cli", "2.0.0"),
+    /must depend on @mcptoolshop\/npm-launcher/,
+  );
 });
