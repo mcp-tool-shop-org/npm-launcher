@@ -27,7 +27,7 @@
     "cli"
   ],
   "dependencies": {
-    "@mcptoolshop/npm-launcher": "^1.0.0"
+    "@mcptoolshop/npm-launcher": "^1.2.0"
   },
   "author": "mcp-tool-shop",
   "repository": {
